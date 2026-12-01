@@ -146,6 +146,7 @@ body.ro .w{display:none!important}
 .bdd{text-align:center;line-height:1.1}.bdd .num{font-size:26px;display:block}.bdd small{font-size:12px;color:var(--mut);white-space:nowrap}
 .bdl li.today{background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:10px;padding-inline:8px;margin-inline:-8px}
 .bdl li.past{opacity:.55}.bdage{font-size:13px;color:var(--mut);white-space:nowrap}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.sech h2{margin:0}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -228,10 +229,10 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     </div></section>
 
     <section class="view" id="v-roster"><div class="rgrid">
-      <div><h2>教練團與工作人員</h2><div class="staff" id="sList"></div></div>
-      <div><h2>球員名單</h2><table class="stack"><thead><tr><th>背號</th><th>姓名</th><th>位置</th><th class="r">身高</th><th class="r">體重</th><th>生日</th><th>狀態</th></tr></thead><tbody id="pList"></tbody></table></div>
+      <div><div class="sech"><h2>教練團與工作人員</h2><button type="button" class="sm coach-only w" data-act="add-member" data-v="教練">＋ 新增教練／職員</button></div><div class="staff" id="sList"></div></div>
+      <div><div class="sech"><h2>球員名單</h2><button type="button" class="sm coach-only w" data-act="add-member" data-v="">＋ 新增球員</button></div><table class="stack"><thead><tr><th>背號</th><th>姓名</th><th>位置</th><th class="r">身高</th><th class="r">體重</th><th>生日</th><th>狀態</th></tr></thead><tbody id="pList"></tbody></table></div>
       <div class="rcards">
-        <form class="card f coach-only w" id="pF"><h3 class="full" id="pFT">新增球員</h3><input type="hidden" name="id">
+        <form class="card f coach-only w" id="pF"><h3 class="full" id="pFT">新增球員／職員</h3><input type="hidden" name="id">
           <div class="full phwrap" id="phBox"><span class="av" id="phPrev">？</span><div style="display:grid;gap:6px"><label class="phbtn">選擇大頭貼照片<input type="file" name="photo" accept="image/png,image/jpeg,image/webp,image/gif" id="phIn"></label><button type="button" class="sm hide" id="phDel">移除照片</button></div></div>
           <p class="full mut small hide" id="phNo" style="margin:0"></p>
           <label class="full">身分<select name="kind"><option value="">球員</option><option>總教練</option><option>教練</option><option>助理教練</option><option>球隊經理</option><option>領隊</option><option>體能教練</option><option>防護員</option></select></label>
@@ -639,7 +640,7 @@ function fillPlaces(cur){const sel=$('#evF').psel,v=cur??sel.value;sel.innerHTML
 function syncMatch(){const f=$('#evF'),t=f.type.value,m=t==='match',pr=t==='practice';$$('#evF .m-only').forEach(x=>x.classList.toggle('hide',!m));$$('#evF .p-only').forEach(x=>x.classList.toggle('hide',!pr));
   if(pr&&!f.psel.options.length)fillPlaces();const other=!pr||f.psel.value==='__other';$('#placeL').classList.toggle('hide',!other);$('#placeT').textContent=pr?'其他地點':'地點'}
 $('#evF').type.addEventListener('change',syncMatch);$('#evF').psel.addEventListener('change',syncMatch);syncMatch();
-$$('form .cancel').forEach(b=>b.addEventListener('click',()=>{const f=b.form;resetForm(f,'#'+f.querySelector('h3').id,{evF:'新增行程',pF:'新增球員',nF:'新增筆記'}[f.getAttribute('id')]);syncMatch();if(f.getAttribute('id')==='pF')resetPh()}));
+$$('form .cancel').forEach(b=>b.addEventListener('click',()=>{const f=b.form;resetForm(f,'#'+f.querySelector('h3').id,{evF:'新增行程',pF:'新增球員／職員',nF:'新增筆記'}[f.getAttribute('id')]);syncMatch();if(f.getAttribute('id')==='pF')resetPh()}));
 
 $('#createF').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,name=f.name.value.trim();if(!name)return;
   const ref=await run(()=>API.createTeam(name,f.sport.value),'球隊已建立');
@@ -664,7 +665,7 @@ $('#pF').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
       try{const r=await S.assets.upload(ph.blob,{type:'image/jpeg'});photo=r.id}catch(x){console.error(x);toast(x?.code==='too_large'?'照片太大了':x?.code==='quota_or_state'?'照片空間已滿':'照片上傳失敗，請再試一次');return}}
     const k=f.kind.value;const d=k?{kind:k,name:f.name.value.trim(),tel:f.tel.value.trim(),num:'',pos:'',st:'ok',ht:'',wt:'',bd:f.bd.value,photo}:{kind:'',name:f.name.value.trim(),num:f.num.value.trim(),pos:f.pos.value.trim(),st:f.st.value,ht:f.ht.value,wt:f.wt.value,bd:f.bd.value,tel:'',photo};
     const ok=await run(()=>id?col.doc(id).set(d):col.add(d),id?(k?k+'資料已更新':'球員資料已更新'):(k?'已新增'+k:'球員已加入名單'));
-    if(ok!==false){if(old&&old!==photo&&S.assets)S.assets.delete(old).catch(()=>{});resetForm(f,'#pFT','新增球員');resetPh()}
+    if(ok!==false){if(old&&old!==photo&&S.assets)S.assets.delete(old).catch(()=>{});resetForm(f,'#pFT','新增球員／職員');resetPh()}
   }finally{btn.disabled=false;btn.textContent='儲存'}});
 $('#nF').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const d={title:f.title.value.trim(),cat:f.cat.value,body:f.body.value.trim(),updatedAt:Date.now()};const id=f.id.value,col=tref().collection('notes');
   await run(()=>id?col.doc(id).update(d):col.add({...d,by:S.me}),id?'筆記已更新':'筆記已新增');resetForm(f,'#nFT','新增筆記')});
@@ -690,7 +691,7 @@ $('#leave').addEventListener('click',async e=>{const t=S.team,coaches=(t.memberI
   await run(()=>API.removeMember(S.tid,S.me),'你已離開球隊')});
 
 $('#pDel').addEventListener('click',async e=>{const f=$('#pF'),id=f.id.value;if(!id||!arm(e.target,'再按一次確認刪除'))return;const ph0=S.players.find(x=>x.id===id)?.photo;
-  const ok=await run(()=>tref().collection('players').doc(id).delete(),'已從名單移除');if(ok!==false){if(ph0&&S.assets)S.assets.delete(ph0).catch(()=>{});resetForm(f,'#pFT','新增球員');resetPh()}});
+  const ok=await run(()=>tref().collection('players').doc(id).delete(),'已從名單移除');if(ok!==false){if(ph0&&S.assets)S.assets.delete(ph0).catch(()=>{});resetForm(f,'#pFT','新增球員／職員');resetPh()}});
 /* ---------- click actions ---------- */
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const {act,id,v}=b.dataset;
@@ -698,6 +699,7 @@ document.addEventListener('click',async e=>{
   if(act==='rm-toggle'){const r=S.reminders.find(x=>x.id===id);if(!r||!S.coach)return;await run(()=>tref().collection('reminders').doc(id).update({done:!r.done,doneAt:r.done?0:Date.now()}),r.done?'已改回待辦':'已完成');return}
   if(act==='rm-del'){if(arm(b,'確定？'))await run(()=>tref().collection('reminders').doc(id).delete(),'提醒已刪除');return}
   if(act==='rename'){openRename();return}
+  if(act==='add-member'){const f=$('#pF');resetForm(f,'#pFT','新增球員／職員');resetPh();f.kind.value=v||'';syncKind();$('#pFT').textContent=v?'新增教練／職員':'新增球員';f.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>f.name.focus({preventScroll:true}),400);return}
   if(act==='copy-ev'){const ev=S.events.find(x=>x.id===id),f=$('#evF');if(!ev)return;
     for(const k of ['type','title','time','place','opp','notes'])f[k].value=ev[k]??'';f.mcat.value=mc(ev);f.vids.value='';f.us.value='';f.them.value='';
     const d=new Date(ev.date+'T00:00');d.setDate(d.getDate()+7);let nd=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(nd<today())nd=today();f.date.value=nd;
