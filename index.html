@@ -131,6 +131,9 @@ body.ro .w{display:none!important}
 .gbtn{display:inline-flex;align-items:center;gap:12px;font-size:17px;font-weight:500;padding:12px 24px;min-height:52px;border-radius:999px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;box-shadow:0 1px 3px #0002}
 .gbtn:hover{box-shadow:0 2px 8px #0003}
 .pend{background:color-mix(in srgb,var(--mb) 14%,transparent);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.linkbox{display:grid;gap:12px;margin-bottom:20px;border:2px solid var(--acc)}
+.joined{font-size:11px;font-weight:700;color:var(--ok);border:1px solid var(--ok);border-radius:999px;padding:0 6px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.lsel{width:auto;min-height:34px;padding:4px 8px;font-size:14px;margin-top:6px}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -184,6 +187,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </div></div>
   <main class="wrap">
     <section class="view" id="v-overview">
+      <div id="linkBox" class="card linkbox hide"><div><h3 style="margin:0 0 4px">你是名單上的哪一位？</h3><p class="mut small" style="margin:0">選好之後，出缺席和成員名單會顯示你的背號和名字，教練也知道是誰回覆的。</p></div>
+        <div class="row"><select id="linkSel" aria-label="選擇你在名單上的名字" style="width:auto;min-width:180px"></select><button type="button" class="pri" id="linkOk">確認</button><button type="button" class="sm" id="linkSkip">我不是球員（教練、工作人員）</button></div></div>
       <div class="stats"><div class="card"><span class="num" id="sPlayers">0</span><span class="mut small">位球員</span></div><div class="card"><span class="num" id="sUp">0</span><span class="mut small">場即將到來的比賽</span></div><div class="card"><span class="num" id="sUpP">0</span><span class="mut small">次即將到來的練球</span></div><div class="card"><span class="num" id="sPlays">0</span><span class="mut small">套戰術</span></div><div class="card"><span class="num" id="sNotes">0</span><span class="mut small">篇筆記</span></div></div>
       <div class="grid2"><div id="nextBox"></div><div style="display:grid;gap:24px;align-content:start">
         <section class="card rmd"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">提醒事項</h3><span class="mut small" id="rmCount"></span></div>
@@ -280,7 +285,9 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
 function errMsg(e){return e?.code==='not_found'?'找不到這組邀請碼，請再確認一次':e?.code==='quota_exceeded'?'資料庫容量已滿，請先刪除一些舊資料':e?.code==='invalid_argument'?'你目前沒有編輯權限':'儲存失敗，請稍後再試'}
 async function run(fn,ok){try{const r=await fn();if(ok)toast(ok);return r}catch(e){console.error(e);toast(errMsg(e));return false}}
-const nm=id=>S.names[id]||(id===S.me?'我':'隊友');
+const gname=id=>S.names[id]||(id===S.me?'我':'隊友');
+const linkedPlayer=id=>{const pid=(S.linkBy||{})[id];return pid?S.players.find(x=>x.id===pid):null};
+const nm=id=>{const p=linkedPlayer(id);return p?(p.num?'#'+p.num+' ':'')+p.name:gname(id)};
 const genCode=()=>Array.from({length:6},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
 const show=(sel,on)=>$(sel).classList.toggle('hide',!on);
 function arm(btn,label){if(btn.dataset.armed)return true;const old=btn.textContent;btn.dataset.armed=1;btn.textContent=label||'再按一次確認';setTimeout(()=>{delete btn.dataset.armed;btn.textContent=old},3000);return false}
@@ -397,12 +404,12 @@ function layout(){
 }
 
 function selectTeam(tid){
-  S.subs.forEach(u=>u());S.subs=[];S.tid=tid;S.rsvps=[];S.rsvpBy={};S.players=[];S.events=[];S.plays=[];S.notes=[];S.reminders=[];curPlay=null;
+  S.subs.forEach(u=>u());S.subs=[];S.tid=tid;S.rsvps=[];S.rsvpBy={};S.links=[];S.linkBy={};S.playerUser={};S.linksLoaded=false;S.players=[];S.events=[];S.plays=[];S.notes=[];S.reminders=[];curPlay=null;
   try{tid&&localStorage.setItem('bench.tid',tid)}catch(e){}
   if(!tid){S.team=null;RT.watch(null);layout();return}
   const base=teamRef(tid);RT.watch(tid);
-  for(const [col,key] of [['players','players'],['events','events'],['plays','plays'],['notes','notes'],['reminders','reminders'],['rsvps','rsvps']]){
-    S.subs.push(base.collection(col).onSnapshot(s=>{if(S.tid!==tid)return;S[key]=s.docs.map(d=>({id:d.id,...d.data()}));if(key==='rsvps'){S.rsvpBy={};for(const r of S.rsvps){(S.rsvpBy[r.event]=S.rsvpBy[r.event]||{})[r.user]=r.status}}renderAll()},e=>console.error(col,e)));
+  for(const [col,key] of [['players','players'],['events','events'],['plays','plays'],['notes','notes'],['reminders','reminders'],['rsvps','rsvps'],['links','links']]){
+    S.subs.push(base.collection(col).onSnapshot(s=>{if(S.tid!==tid)return;S[key]=s.docs.map(d=>({id:d.id,...d.data()}));if(key==='links'){S.linkBy={};S.playerUser={};S.linksLoaded=true;for(const l of S.links){S.linkBy[l.id]=l.player||'';if(l.player)S.playerUser[l.player]=l.id}}if(key==='rsvps'){S.rsvpBy={};for(const r of S.rsvps){(S.rsvpBy[r.event]=S.rsvpBy[r.event]||{})[r.user]=r.status}}renderAll()},e=>console.error(col,e)));
   }
   applyTeam();resetBoard();
 }
@@ -459,7 +466,7 @@ setInterval(tickCd,1000);
 /* ---------- render ---------- */
 function result(e){if(e.type!=='match'||e.us===''||e.us==null||e.them===''||e.them==null)return null;const a=+e.us,b=+e.them;return a>b?'W':a<b?'L':'D'}
 function sortedEvents(){return [...S.events].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))}
-function renderAll(){if(!S.team)return;renderHead();renderOverview();renderEvents();renderRoster();renderMembers();renderPlays();renderNotes();renderReminders();tickCd();hydrate()}
+function renderAll(){if(!S.team)return;renderHead();renderOverview();renderEvents();renderRoster();renderMembers();renderPlays();renderNotes();renderReminders();renderLinkBox();tickCd();hydrate()}
 
 function renderHead(){
   const t=S.team;$('#tName').textContent=t.name||'';
@@ -523,11 +530,24 @@ function bdHTML(bd){if(!/^\d{4}-\d{2}-\d{2}$/.test(bd||''))return '<span class="
   return `${m}/${d}<span class="mut small">・${age} 歲</span>${td?'<span class="badge now">今天生日</span>':''}`}
 function renderRoster(){
   const ps=[...S.players].sort((a,b)=>(parseInt(a.num)||999)-(parseInt(b.num)||999));
-  $('#pList').innerHTML=ps.length?ps.map(p=>`<tr class="prow" data-act="edit-p" data-id="${esc(p.id)}"><td class="n">${esc(p.num||'–')}</td><td><span class="pc">${avHTML(p)}<b>${esc(p.name)}</b></span></td><td>${p.pos?esc(p.pos):'<span class="mut">未設定</span>'}</td><td class="r nw">${p.ht?esc(p.ht)+' cm':'<span class="mut">–</span>'}</td><td class="r nw">${p.wt?esc(p.wt)+' kg':'<span class="mut">–</span>'}</td><td class="nw">${bdHTML(p.bd)}</td><td class="st-${esc(p.st)}">${esc(ST[p.st]||'正常')}</td></tr>`).join(''):`<tr><td colspan="7" class="mut empty">名單還是空的。${S.coach?'用「新增球員」表單加入第一位球員。':''}</td></tr>`;
+  $('#pList').innerHTML=ps.length?ps.map(p=>`<tr class="prow" data-act="edit-p" data-id="${esc(p.id)}"><td class="n">${esc(p.num||'–')}</td><td><span class="pc">${avHTML(p)}<b>${esc(p.name)}</b>${(S.playerUser||{})[p.id]?'<span class="joined" title="已用 Google 帳號加入">已加入</span>':''}</span></td><td>${p.pos?esc(p.pos):'<span class="mut">未設定</span>'}</td><td class="r nw">${p.ht?esc(p.ht)+' cm':'<span class="mut">–</span>'}</td><td class="r nw">${p.wt?esc(p.wt)+' kg':'<span class="mut">–</span>'}</td><td class="nw">${bdHTML(p.bd)}</td><td class="st-${esc(p.st)}">${esc(ST[p.st]||'正常')}</td></tr>`).join(''):`<tr><td colspan="7" class="mut empty">名單還是空的。${S.coach?'用「新增球員」表單加入第一位球員。':''}</td></tr>`;
 }
+function linkSelHTML(u){const cur=(S.linkBy||{})[u],has=Object.prototype.hasOwnProperty.call(S.linkBy||{},u);
+  const ps=[...S.players].sort((a,b)=>(parseInt(a.num)||999)-(parseInt(b.num)||999));
+  return `<select class="lsel" data-link="${esc(u)}" aria-label="對應名單上的球員"><option value=""${!has?' selected':''}>對應名單球員…</option><option value="__none"${has&&!cur?' selected':''}>不是球員（教練、工作人員）</option>${ps.map(p=>{const o=(S.playerUser||{})[p.id];return `<option value="${esc(p.id)}"${cur===p.id?' selected':''}${o&&o!==u?' disabled':''}>${esc((p.num?'#'+p.num+' ':'')+p.name)}${o&&o!==u?'（已被對應）':''}</option>`}).join('')}</select>`}
+async function setLink(u,v){const ref=tref().collection('links').doc(u);
+  if(v==='')return run(()=>ref.delete(),'已取消對應');
+  if(v!=='__none'&&(S.playerUser||{})[v]&&S.playerUser[v]!==u){toast('這位球員已經被其他帳號對應了');return}
+  return run(()=>ref.set({player:v==='__none'?'':v,user:u}),'已更新對應')}
+function renderLinkBox(){const show=!!(S.team&&S.linksLoaded&&S.players.length&&!Object.prototype.hasOwnProperty.call(S.linkBy||{},S.me));$('#linkBox').classList.toggle('hide',!show);if(!show)return;
+  const sel=$('#linkSel'),keep=sel.value,ps=[...S.players].filter(p=>!(S.playerUser||{})[p.id]).sort((a,b)=>(parseInt(a.num)||999)-(parseInt(b.num)||999));
+  sel.innerHTML='<option value="">選擇你的名字…</option>'+ps.map(p=>`<option value="${esc(p.id)}">${esc((p.num?'#'+p.num+' ':'')+p.name)}</option>`).join('');if(ps.some(p=>p.id===keep))sel.value=keep}
+$('#linkOk').addEventListener('click',async()=>{const v=$('#linkSel').value;if(!v){toast('先從選單選你的名字');return}await setLink(S.me,v)});
+$('#linkSkip').addEventListener('click',()=>setLink(S.me,'__none'));
+document.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('select[data-link]'))setLink(t.dataset.link,t.value)});
 function renderMembers(){
   const t=S.team,ids=t.memberIds||[],pend=t.pending||[];
-  $('#mList').innerHTML=(S.coach&&pend.length?`<div class="pend"><b>申請加入（${pend.length}）</b>${pend.map(u=>`<div class="member" style="border:0"><span>${esc(nm(u))}</span><div class="row"><button class="sm pri" data-act="approve" data-id="${esc(u)}">同意</button><button class="sm danger" data-act="reject" data-id="${esc(u)}">拒絕</button></div></div>`).join('')}</div>`:'')+ids.map(u=>{const c=t.roles?.[u]==='coach';return `<div class="member"><div><b>${esc(nm(u))}</b>${u===S.me?' <span class="mut small">（你）</span>':''}<div class="mut small">${c?'教練 · 可管理全部資料':'球員'}</div></div>
+  $('#mList').innerHTML=(S.coach&&pend.length?`<div class="pend"><b>申請加入（${pend.length}）</b>${pend.map(u=>`<div class="member" style="border:0"><span>${esc(nm(u))}</span><div class="row"><button class="sm pri" data-act="approve" data-id="${esc(u)}">同意</button><button class="sm danger" data-act="reject" data-id="${esc(u)}">拒絕</button></div></div>`).join('')}</div>`:'')+ids.map(u=>{const c=t.roles?.[u]==='coach';return `<div class="member"><div><b>${esc(nm(u))}</b>${u===S.me?' <span class="mut small">（你）</span>':''}<div class="mut small">${c?'教練 · 可管理全部資料':'球員'}${linkedPlayer(u)?' · Google：'+esc(gname(u)):''}</div>${S.coach||u===S.me?linkSelHTML(u):''}</div>
    ${S.coach&&u!==S.me?`<div class="row w"><button class="sm" data-act="role" data-id="${esc(u)}">${c?'改為球員':'設為教練'}</button><button class="sm danger" data-act="kick" data-id="${esc(u)}">移除</button></div>`:''}</div>`}).join('');
 }
 const PCAT={'off-23':'進攻｜破 2-3 區域','off-32':'進攻｜破 3-2 區域','off-man':'進攻｜破盯人','def':'防守戰術','slob':'邊線戰術','blob':'底線戰術'};

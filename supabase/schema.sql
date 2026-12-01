@@ -35,7 +35,7 @@ create index if not exists team_members_user_idx on public.team_members(user_id)
 -- 球員、行程、戰術、筆記、提醒、出缺席都存在這張表，用 col 區分
 create table if not exists public.docs (
   team_id uuid not null references public.teams on delete cascade,
-  col text not null check (col in ('players','events','plays','notes','reminders','rsvps')),
+  col text not null check (col in ('players','events','plays','notes','reminders','rsvps','links')),
   id text not null,
   data jsonb not null default '{}'::jsonb,
   owner uuid references auth.users on delete set null,
@@ -186,28 +186,33 @@ create policy members_delete on public.team_members for delete to authenticated
 --   名單、行程、戰術、提醒：只有教練能改
 --   筆記：隊員都能寫，自己的或教練能改刪
 --   出缺席：每個人只能改自己的那一筆
+--   帳號對應球員（links）：每個人只能設定自己的；教練可以幫任何人設定
 drop policy if exists docs_select on public.docs;
 create policy docs_select on public.docs for select to authenticated using (is_member(team_id));
 
 drop policy if exists docs_insert on public.docs;
 create policy docs_insert on public.docs for insert to authenticated with check (
   is_member(team_id) and (
-    (col in ('players','events','plays','reminders','notes') and is_coach(team_id))
+    (col in ('players','events','plays','reminders','notes','links') and is_coach(team_id))
     or col = 'notes'
-    or (col = 'rsvps' and id like '%:' || auth.uid()::text and data->>'user' = auth.uid()::text)));
+    or (col = 'rsvps' and id like '%:' || auth.uid()::text and data->>'user' = auth.uid()::text)
+    or (col = 'links' and id = auth.uid()::text and data->>'user' = auth.uid()::text)));
 
 drop policy if exists docs_update on public.docs;
 create policy docs_update on public.docs for update to authenticated using (
-  (is_coach(team_id) and col in ('players','events','plays','reminders','notes'))
+  (is_coach(team_id) and col in ('players','events','plays','reminders','notes','links'))
   or (is_member(team_id) and col in ('notes','rsvps') and owner = auth.uid())
+  or (is_member(team_id) and col = 'links' and id = auth.uid()::text)
 ) with check (
-  (is_coach(team_id) and col in ('players','events','plays','reminders','notes'))
+  (is_coach(team_id) and col in ('players','events','plays','reminders','notes','links'))
   or (is_member(team_id) and col = 'notes' and owner = auth.uid())
-  or (is_member(team_id) and col = 'rsvps' and owner = auth.uid() and data->>'user' = auth.uid()::text));
+  or (is_member(team_id) and col = 'rsvps' and owner = auth.uid() and data->>'user' = auth.uid()::text)
+  or (is_member(team_id) and col = 'links' and id = auth.uid()::text and data->>'user' = auth.uid()::text));
 
 drop policy if exists docs_delete on public.docs;
 create policy docs_delete on public.docs for delete to authenticated using (
-  is_coach(team_id) or (is_member(team_id) and col in ('notes','rsvps') and owner = auth.uid()));
+  is_coach(team_id) or (is_member(team_id) and col in ('notes','rsvps') and owner = auth.uid())
+  or (is_member(team_id) and col = 'links' and id = auth.uid()::text));
 
 -- ---------- 照片與隊徽（私人儲存空間，只有隊員看得到） ----------
 insert into storage.buckets (id, name, public) values ('media', 'media', false)
