@@ -141,6 +141,11 @@ body.ro .w{display:none!important}
 .scard{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .scard .sname{font-weight:700;font-size:17px;margin-top:2px}
 .rgrid>div>h2{margin-top:6px}
+.bday{padding:18px 20px}.bdl{list-style:none;margin:0;padding:0}
+.bdl li{display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.bdl li:first-child{border-top:0}
+.bdd{text-align:center;line-height:1.1}.bdd .num{font-size:26px;display:block}.bdd small{font-size:12px;color:var(--mut);white-space:nowrap}
+.bdl li.today{background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:10px;padding-inline:8px;margin-inline:-8px}
+.bdl li.past{opacity:.55}.bdage{font-size:13px;color:var(--mut);white-space:nowrap}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -202,6 +207,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
           <form id="rmF" class="coach-only w rmform"><input name="text" required maxlength="120" placeholder="例如：繳球衣費、集合時間" aria-label="提醒內容"><input type="date" name="due" aria-label="期限（可不填）" title="期限（可不填）"><button class="pri">新增</button></form>
           <ul class="rmlist" id="rmList"></ul>
           <button type="button" class="sm hide" id="rmDoneT" style="margin-top:8px"></button></section>
+        <section class="card bday" id="bdayBox"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0" id="bdayT">本月壽星</h3><span class="mut small" id="bdayN"></span></div><ul class="bdl" id="bdayList"></ul></section>
         <div><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">最近比賽</h3><span id="recOv"></span></div><ul class="list" id="recent"></ul></div></div></div>
     </section>
 
@@ -482,7 +488,7 @@ setInterval(tickCd,1000);
 /* ---------- render ---------- */
 function result(e){if(e.type!=='match'||e.us===''||e.us==null||e.them===''||e.them==null)return null;const a=+e.us,b=+e.them;return a>b?'W':a<b?'L':'D'}
 function sortedEvents(){return [...S.events].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))}
-function renderAll(){if(!S.team)return;renderHead();renderOverview();renderEvents();renderRoster();renderMembers();renderPlays();renderNotes();renderReminders();renderLinkBox();tickCd();hydrate()}
+function renderAll(){if(!S.team)return;renderHead();renderOverview();renderEvents();renderRoster();renderMembers();renderPlays();renderNotes();renderReminders();renderLinkBox();renderBday();tickCd();hydrate()}
 
 function renderHead(){
   const t=S.team;$('#tName').textContent=t.name||'';
@@ -571,6 +577,10 @@ $('#renameF').addEventListener('submit',async e=>{e.preventDefault();const n=$('
   if(ok!==false){S.names[S.me]=n;$('#meName').textContent=n;$('#renameF').classList.add('hide');renderAll()}});
 function syncKind(){const f=$('#pF');f.classList.toggle('is-staff',!!f.kind.value)}
 $('#pF').kind.addEventListener('change',syncKind);
+function renderBday(){const n=new Date(),m=n.getMonth()+1,td=n.getDate();$('#bdayT').textContent=m+' 月壽星';
+  const L=S.players.filter(p=>/^\d{4}-\d{2}-\d{2}$/.test(p.bd||'')&&+p.bd.slice(5,7)===m).map(p=>({p,d:+p.bd.slice(8,10),age:n.getFullYear()-(+p.bd.slice(0,4))})).sort((a,b)=>a.d-b.d);
+  $('#bdayN').textContent=L.length?L.length+' 位':'';
+  $('#bdayList').innerHTML=L.length?L.map(({p,d,age})=>`<li class="${d===td?'today':d<td?'past':''}"><div class="bdd"><span class="num">${d}</span><small>${d===td?'今天':d<td?'已過':'還有 '+(d-td)+' 天'}</small></div><div><b>${esc(plabel(p))}</b>${d===td?' <span class="badge now">生日快樂！</span>':''}</div><span class="bdage">${d<=td?'滿':'將滿'} ${age} 歲</span></li>`).join(''):`<li class="mut small" style="display:block">這個月沒有人生日。${S.players.some(p=>p.bd)?'':'名單裡還沒有填生日。'}</li>`}
 function renderMembers(){
   const t=S.team,ids=t.memberIds||[],pend=t.pending||[];
   $('#mList').innerHTML=(S.coach&&pend.length?`<div class="pend"><b>申請加入（${pend.length}）</b>${pend.map(u=>`<div class="member" style="border:0"><span>${esc(nm(u))}</span><div class="row"><button class="sm pri" data-act="approve" data-id="${esc(u)}">同意</button><button class="sm danger" data-act="reject" data-id="${esc(u)}">拒絕</button></div></div>`).join('')}</div>`:'')+ids.map(u=>{const c=t.roles?.[u]==='coach';return `<div class="member"><div><b>${esc(nm(u))}</b>${u===S.me?' <span class="mut small">（你）</span> <button type="button" class="sm" data-act="rename" style="min-height:28px;padding:2px 10px">改名字</button>':''}<div class="mut small">${c?'教練 · 可管理全部資料':'球員'}${linkedPlayer(u)?' · Google：'+esc(gname(u)):''}</div>${S.coach||u===S.me?linkSelHTML(u):''}</div>
