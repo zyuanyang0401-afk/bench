@@ -235,7 +235,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
           <label class="pl-only">身高（公分）<input name="ht" type="number" min="100" max="250" step="0.1" inputmode="decimal" placeholder="例如：185"></label>
           <label class="pl-only">體重（公斤）<input name="wt" type="number" min="30" max="200" step="0.1" inputmode="decimal" placeholder="例如：78"></label>
           <label class="full st-only">聯絡電話（選填，隊員都看得到）<input name="tel" maxlength="20" inputmode="tel" autocomplete="off"></label>
-          <label class="full pl-only">生日<input name="bd" type="date" min="1940-01-01" max="2025-12-31"></label>
+          <label class="full">生日<input name="bd" type="date" min="1940-01-01" max="2025-12-31"></label>
           <div class="row full"><button class="pri">儲存</button><button type="button" class="cancel hide">取消編輯</button><button type="button" class="danger hide" id="pDel">刪除</button></div></form>
         <div class="card"><h3>邀請隊友</h3><p class="mut small" style="margin:0 0 6px">把這個網站的連結和邀請碼一起傳給隊友。對方用 Google 登入、輸入邀請碼後，會出現在下面的「申請加入」，你按「同意」就完成了。</p>
           <div class="row"><span class="code" id="code"></span><button class="sm" id="copyCode">複製</button><button class="sm coach-only w" id="newCode">換一組</button></div></div>
@@ -545,7 +545,7 @@ function bdHTML(bd){if(!/^\d{4}-\d{2}-\d{2}$/.test(bd||''))return '<span class="
   let age=n.getFullYear()-y-((n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))?1:0);const td=n.getMonth()+1===m&&n.getDate()===d;
   return `${m}/${d}<span class="mut small">・${age} 歲</span>${td?'<span class="badge now">今天生日</span>':''}`}
 function renderStaff(){const ss=S.players.filter(p=>p.kind).sort(psort);
-  $('#sList').innerHTML=ss.length?ss.map(p=>`<div class="scard prow" data-act="edit-p" data-id="${esc(p.id)}">${avHTML(p)}<div><span class="tag t-match">${esc(p.kind)}</span><div class="sname">${esc(p.name)}${(S.playerUser||{})[p.id]?'<span class="joined">已加入</span>':''}</div>${p.tel?`<div class="mut small nw">${esc(p.tel)}</div>`:''}</div></div>`).join(''):`<p class="mut small">還沒有教練或工作人員。${S.coach?'在下方表單的「身分」選總教練、教練或球隊經理就能新增。':''}</p>`}
+  $('#sList').innerHTML=ss.length?ss.map(p=>`<div class="scard prow" data-act="edit-p" data-id="${esc(p.id)}">${avHTML(p)}<div><span class="tag t-match">${esc(p.kind)}</span><div class="sname">${esc(p.name)}${(S.playerUser||{})[p.id]?'<span class="joined">已加入</span>':''}</div>${p.bd?`<div class="small nw">生日 ${bdHTML(p.bd)}</div>`:''}${p.tel?`<div class="mut small nw">${esc(p.tel)}</div>`:''}</div></div>`).join(''):`<p class="mut small">還沒有教練或工作人員。${S.coach?'在下方表單的「身分」選總教練、教練或球隊經理就能新增。':''}</p>`}
 function renderRoster(){renderStaff();
   const ps=[...S.players].filter(p=>!p.kind).sort((a,b)=>(parseInt(a.num)||999)-(parseInt(b.num)||999));
   $('#pList').innerHTML=ps.length?ps.map(p=>`<tr class="prow" data-act="edit-p" data-id="${esc(p.id)}"><td class="n">${esc(p.num||'–')}</td><td><span class="pc">${avHTML(p)}<b>${esc(p.name)}</b>${(S.playerUser||{})[p.id]?'<span class="joined" title="已用 Google 帳號加入">已加入</span>':''}</span></td><td>${p.pos?esc(p.pos):'<span class="mut">未設定</span>'}</td><td class="r nw">${p.ht?esc(p.ht)+' cm':'<span class="mut">–</span>'}</td><td class="r nw">${p.wt?esc(p.wt)+' kg':'<span class="mut">–</span>'}</td><td class="nw">${bdHTML(p.bd)}</td><td class="st-${esc(p.st)}">${esc(ST[p.st]||'正常')}</td></tr>`).join(''):`<tr><td colspan="7" class="mut empty">名單還是空的。${S.coach?'用「新增球員」表單加入第一位球員。':''}</td></tr>`;
@@ -652,7 +652,7 @@ $('#pF').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
     if(ph.blob){if(!S.assets){toast('目前無法上傳照片');return}
       btn.textContent='上傳照片中…';
       try{const r=await S.assets.upload(ph.blob,{type:'image/jpeg'});photo=r.id}catch(x){console.error(x);toast(x?.code==='too_large'?'照片太大了':x?.code==='quota_or_state'?'照片空間已滿':'照片上傳失敗，請再試一次');return}}
-    const k=f.kind.value;const d=k?{kind:k,name:f.name.value.trim(),tel:f.tel.value.trim(),num:'',pos:'',st:'ok',ht:'',wt:'',bd:'',photo}:{kind:'',name:f.name.value.trim(),num:f.num.value.trim(),pos:f.pos.value.trim(),st:f.st.value,ht:f.ht.value,wt:f.wt.value,bd:f.bd.value,tel:'',photo};
+    const k=f.kind.value;const d=k?{kind:k,name:f.name.value.trim(),tel:f.tel.value.trim(),num:'',pos:'',st:'ok',ht:'',wt:'',bd:f.bd.value,photo}:{kind:'',name:f.name.value.trim(),num:f.num.value.trim(),pos:f.pos.value.trim(),st:f.st.value,ht:f.ht.value,wt:f.wt.value,bd:f.bd.value,tel:'',photo};
     const ok=await run(()=>id?col.doc(id).set(d):col.add(d),id?(k?k+'資料已更新':'球員資料已更新'):(k?'已新增'+k:'球員已加入名單'));
     if(ok!==false){if(old&&old!==photo&&S.assets)S.assets.delete(old).catch(()=>{});resetForm(f,'#pFT','新增球員');resetPh()}
   }finally{btn.disabled=false;btn.textContent='儲存'}});
