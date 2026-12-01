@@ -134,6 +134,8 @@ body.ro .w{display:none!important}
 .linkbox{display:grid;gap:12px;margin-bottom:20px;border:2px solid var(--acc)}
 .joined{font-size:11px;font-weight:700;color:var(--ok);border:1px solid var(--ok);border-radius:999px;padding:0 6px;margin-left:6px;vertical-align:2px;white-space:nowrap}
 .lsel{width:auto;min-height:34px;padding:4px 8px;font-size:14px;margin-top:6px}
+.rename{display:grid;gap:6px;padding:12px;margin-bottom:10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 8%,transparent)}
+#meName{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -229,7 +231,9 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
           <div class="row full"><button class="pri">儲存</button><button type="button" class="cancel hide">取消編輯</button><button type="button" class="danger hide" id="pDel">刪除這位球員</button></div></form>
         <div class="card"><h3>邀請隊友</h3><p class="mut small" style="margin:0 0 6px">把這個網站的連結和邀請碼一起傳給隊友。對方用 Google 登入、輸入邀請碼後，會出現在下面的「申請加入」，你按「同意」就完成了。</p>
           <div class="row"><span class="code" id="code"></span><button class="sm" id="copyCode">複製</button><button class="sm coach-only w" id="newCode">換一組</button></div></div>
-        <div class="card"><h3>成員與權限</h3><div id="mList"></div></div>
+        <div class="card"><h3>成員與權限</h3>
+          <form id="renameF" class="rename hide"><label class="small mut" for="renameIn">你在球隊裡顯示的名字</label><div class="row"><input id="renameIn" maxlength="20" required style="flex:1;min-width:140px"><button class="pri sm">儲存</button><button type="button" class="sm" id="renameX">取消</button></div><p class="mut small" style="margin:0">只會改這個網站上的名字，不會動到你的 Google 帳號。</p></form>
+          <div id="mList"></div></div>
         <form class="card f coach-only w" id="tF"><h3 class="full">球隊設定</h3>
           <label>名稱<input name="name" required maxlength="40"></label>
           <label>運動<select name="sport"><option value="basketball">籃球</option><option value="volleyball">排球</option><option value="soccer">足球</option><option value="other">其他</option></select></label>
@@ -379,6 +383,7 @@ async function start(session){
   S.me=session.user.id;S.user=userAPI;S.assets=assetsAPI;S.db=true;show('#signOut',true);
   if(location.hash.includes('access_token')||/[?&]code=/.test(location.search))history.replaceState(null,'',location.pathname);
   const md=session.user.user_metadata||{};const nmv=md.full_name||md.name||session.user.email||'';S.names[S.me]=nmv;$('#meName').textContent=nmv;
+  sb.from('profiles').select('name').eq('id',S.me).then(r=>{const n=r.data&&r.data[0]&&r.data[0].name;if(n){S.names[S.me]=n;$('#meName').textContent=n;if(S.team)renderAll()}});
   timer=setTimeout(()=>{if(!S.loaded)$('#loadMsg').textContent='暫時連不上資料，請確認網路後稍候。'},10000);
   teamsQuery().onSnapshot(snap=>{
     S.loaded=true;clearTimeout(timer);
@@ -545,9 +550,15 @@ function renderLinkBox(){const show=!!(S.team&&S.linksLoaded&&S.players.length&&
 $('#linkOk').addEventListener('click',async()=>{const v=$('#linkSel').value;if(!v){toast('先從選單選你的名字');return}await setLink(S.me,v)});
 $('#linkSkip').addEventListener('click',()=>setLink(S.me,'__none'));
 document.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('select[data-link]'))setLink(t.dataset.link,t.value)});
+function openRename(){if(!S.team)return;if(location.hash!=='#roster')location.hash='roster';const f=$('#renameF');f.classList.remove('hide');$('#renameIn').value=gname(S.me)==='我'?'':gname(S.me);setTimeout(()=>{f.scrollIntoView({behavior:'smooth',block:'center'});$('#renameIn').focus()},120)}
+$('#renameX').addEventListener('click',()=>$('#renameF').classList.add('hide'));
+$('#meName').addEventListener('click',openRename);
+$('#renameF').addEventListener('submit',async e=>{e.preventDefault();const n=$('#renameIn').value.trim();if(!n)return;
+  const ok=await run(async()=>must(await sb.from('profiles').update({name:n}).eq('id',S.me).select('id')),'名字已更新');
+  if(ok!==false){S.names[S.me]=n;$('#meName').textContent=n;$('#renameF').classList.add('hide');renderAll()}});
 function renderMembers(){
   const t=S.team,ids=t.memberIds||[],pend=t.pending||[];
-  $('#mList').innerHTML=(S.coach&&pend.length?`<div class="pend"><b>申請加入（${pend.length}）</b>${pend.map(u=>`<div class="member" style="border:0"><span>${esc(nm(u))}</span><div class="row"><button class="sm pri" data-act="approve" data-id="${esc(u)}">同意</button><button class="sm danger" data-act="reject" data-id="${esc(u)}">拒絕</button></div></div>`).join('')}</div>`:'')+ids.map(u=>{const c=t.roles?.[u]==='coach';return `<div class="member"><div><b>${esc(nm(u))}</b>${u===S.me?' <span class="mut small">（你）</span>':''}<div class="mut small">${c?'教練 · 可管理全部資料':'球員'}${linkedPlayer(u)?' · Google：'+esc(gname(u)):''}</div>${S.coach||u===S.me?linkSelHTML(u):''}</div>
+  $('#mList').innerHTML=(S.coach&&pend.length?`<div class="pend"><b>申請加入（${pend.length}）</b>${pend.map(u=>`<div class="member" style="border:0"><span>${esc(nm(u))}</span><div class="row"><button class="sm pri" data-act="approve" data-id="${esc(u)}">同意</button><button class="sm danger" data-act="reject" data-id="${esc(u)}">拒絕</button></div></div>`).join('')}</div>`:'')+ids.map(u=>{const c=t.roles?.[u]==='coach';return `<div class="member"><div><b>${esc(nm(u))}</b>${u===S.me?' <span class="mut small">（你）</span> <button type="button" class="sm" data-act="rename" style="min-height:28px;padding:2px 10px">改名字</button>':''}<div class="mut small">${c?'教練 · 可管理全部資料':'球員'}${linkedPlayer(u)?' · Google：'+esc(gname(u)):''}</div>${S.coach||u===S.me?linkSelHTML(u):''}</div>
    ${S.coach&&u!==S.me?`<div class="row w"><button class="sm" data-act="role" data-id="${esc(u)}">${c?'改為球員':'設為教練'}</button><button class="sm danger" data-act="kick" data-id="${esc(u)}">移除</button></div>`:''}</div>`}).join('');
 }
 const PCAT={'off-23':'進攻｜破 2-3 區域','off-32':'進攻｜破 3-2 區域','off-man':'進攻｜破盯人','def':'防守戰術','slob':'邊線戰術','blob':'底線戰術'};
@@ -661,6 +672,7 @@ document.addEventListener('click',async e=>{
   if(act==='rsvp'){const cur=(S.rsvpBy[id]||{})[S.me];const ref=tref().collection('rsvps').doc(id+':'+S.me);await run(()=>cur===v?ref.delete():ref.set({event:id,user:S.me,status:v}));return}
   if(act==='rm-toggle'){const r=S.reminders.find(x=>x.id===id);if(!r||!S.coach)return;await run(()=>tref().collection('reminders').doc(id).update({done:!r.done,doneAt:r.done?0:Date.now()}),r.done?'已改回待辦':'已完成');return}
   if(act==='rm-del'){if(arm(b,'確定？'))await run(()=>tref().collection('reminders').doc(id).delete(),'提醒已刪除');return}
+  if(act==='rename'){openRename();return}
   if(act==='copy-ev'){const ev=S.events.find(x=>x.id===id),f=$('#evF');if(!ev)return;
     for(const k of ['type','title','time','place','opp','notes'])f[k].value=ev[k]??'';f.mcat.value=mc(ev);f.vids.value='';f.us.value='';f.them.value='';
     const d=new Date(ev.date+'T00:00');d.setDate(d.getDate()+7);let nd=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(nd<today())nd=today();f.date.value=nd;
