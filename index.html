@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796229119">
+<meta name="bench-build" content="1796230939">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -242,6 +242,7 @@ body:not(.head) .head-only{display:none!important}
 .rsppl{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px 12px}.rsppl li{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:15px}
 .rsppl .no{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 4px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);font:700 14px "Barlow Condensed",sans-serif}.rsppl .no.st{font:500 11px "Noto Sans TC",sans-serif}
 .next .rsp{color:#f3f1ea;border-color:#ffffff55}.next .rsp .ic{color:inherit}.next .rspanel{color:var(--ink)}
+.glist .gdet{list-style:none;margin:-4px 0 6px}.glist .gdet #gDetail{border-top-left-radius:0;border-top-right-radius:0;border-color:var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.06)}.gcard.on{border-color:var(--acc);border-bottom-left-radius:0;border-bottom-right-radius:0}.gcard{scroll-margin-top:12px}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -932,7 +933,7 @@ function gFilters(){
 }
 function gVids(g){const v=Array.isArray(g.videos)?g.videos.filter(isUrl):[];return v.length?`<div class="vids">${v.map((u,i)=>vidChip(u,i,v.length)).join('')}</div>`:''}
 function renderRecords(){
-  if(!$('#v-records'))return;gFilters();const L=gFiltered();
+  if(!$('#v-records'))return;{const bx=$('#gDetail');if(bx&&bx.closest('#gList'))$('#gList').before(bx)}gFilters();const L=gFiltered();
   const r={W:0,L:0,D:0};let pf=0,pa=0,n=0;L.forEach(g=>{const x=gres(g);if(x){r[x]++;pf+=+g.us;pa+=+g.them;n++}});
   $('#gSum').innerHTML=`<div class="card"><span class="num">${L.length}</span><span class="mut small">場比賽</span></div><div class="card"><span class="num"><span class="W">${r.W}</span>-<span class="L">${r.L}</span>${r.D?'-'+r.D:''}</span><span class="mut small">勝-敗${r.D?'-和':''}</span></div><div class="card"><span class="num">${n?(pf/n).toFixed(1):'–'}</span><span class="mut small">場均得分</span></div><div class="card"><span class="num">${n?(pa/n).toFixed(1):'–'}</span><span class="mut small">場均失分</span></div>`;
   $('#gList').innerHTML=L.length?L.map(g=>{const x=gres(g),rows=gStatRows(g),top=rows.reduce((b,o)=>gpts(o.s)>(b?gpts(b.s):-1)?o:b,null);const d=new Date((g.date||'')+'T00:00');
@@ -941,7 +942,7 @@ function renderRecords(){
     ${top&&gpts(top.s)?`<div class="mut small">得分王：${esc((top.num?'#'+top.num+' ':'')+top.name)} ${gpts(top.s)} 分</div>`:`<div class="mut small">${rows.length?'':'尚未輸入球員數據'}</div>`}${gVids(g)}</div>
     <div class="gsc">${x?`<span class="res ${x}">${{W:'勝',L:'敗',D:'和'}[x]}</span><span class="res">${esc(g.us)}:${esc(g.them)}</span>`:'<span class="mut small">未填比分</span>'}</div></li>`}).join('')
     :`<li class="card mut">${S.games.length?'這個篩選條件沒有比賽。':'還沒有比賽紀錄。'+(S.coach?'按右上角「＋ 新增比賽紀錄」，或從行程帶入已經打完的比賽。':'')}</li>`;
-  renderDetail();renderLead();
+  renderDetail();{const bx=$('#gDetail'),c=RS.open&&$$('#gList .gcard').find(x=>x.dataset.id===RS.open);if(bx&&c&&!bx.classList.contains('hide')){const li=document.createElement('li');li.className='gdet';li.append(bx);c.after(li)}}renderLead();
 }
 function boxTable(rows,editable){
   const head=`<thead><tr><th class="pn">球員</th>${editable?'<th>上場</th>':''}<th class="r">得分</th><th class="r">2分</th><th class="r">3分</th><th class="r">罰球</th><th class="r">籃板</th><th class="r">助攻</th><th class="r">抄截</th><th class="r">阻攻</th><th class="r">失誤</th><th class="r">犯規</th></tr></thead>`;
@@ -1216,7 +1217,7 @@ document.addEventListener('click',async e=>{
   if(act==='rs-open'){S.rsOpen=S.rsOpen||{};S.rsOpen[id]=S.rsOpen[id]===v?null:v;renderAll();return}
   if(act==='rename'){openRename();return}
   if(act==='g-new'){openGForm(null);return}
-  if(act==='g-open'){if(e.target.closest('a'))return;RS.open=RS.open===id?null:id;renderRecords();if(RS.open)$('#gDetail').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(act==='g-open'){if(e.target.closest('a'))return;RS.open=RS.open===id?null:id;renderRecords();if(RS.open){const c=$$('#gList .gcard').find(x=>x.dataset.id===RS.open);if(c)c.scrollIntoView({behavior:'smooth',block:'start'})}return}
   if(act==='g-close'){RS.open=null;renderRecords();return}
   if(act==='g-edit'){const g=S.games.find(x=>x.id===id);if(g)openGForm(g);return}
   if(act==='add-member'){const f=$('#pF');resetForm(f,'#pFT','新增球員／職員');resetPh();f.kind.value=v||'';syncKind();$('#pFT').textContent=v?'新增教練／職員':'新增球員';f.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>f.name.focus({preventScroll:true}),400);return}
