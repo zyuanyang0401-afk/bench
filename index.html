@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796228823">
+<meta name="bench-build" content="1796229119">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -232,6 +232,16 @@ body:not(.head) .head-only{display:none!important}
 #tabs a.dot::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a3c;margin-left:5px;vertical-align:2px}
 .ptr{position:fixed;left:0;right:0;top:0;z-index:150;display:grid;place-items:center;height:0;overflow:hidden;color:var(--mut);font-size:13px;transition:height .15s}.ptr.on{height:44px}.ptr.go span::before{content:'↻ ';}
 .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:190;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px;white-space:nowrap}
+.rsbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.rslab{font-size:12px;color:var(--mut);min-width:28px}.next .rslab{color:#f0d6da}
+.rsp{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink);min-height:30px}.rsp b{font-weight:700}.rsp .ic{font-weight:700;width:12px;text-align:center}
+.rsp-yes .ic{color:var(--ok)}.rsp-no .ic{color:var(--no)}.rsp-maybe .ic{color:var(--mb)}.rsp-none .ic{color:var(--mut)}
+.rsp[aria-expanded=true]{border-color:currentColor;background:color-mix(in srgb,currentColor 8%,transparent)}.rsp.rsp-yes[aria-expanded=true]{color:var(--ok)}.rsp.rsp-no[aria-expanded=true]{color:var(--no)}.rsp.rsp-maybe[aria-expanded=true]{color:var(--mb)}
+.rsp:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rspanel{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}.rsph{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rspanel.rsp-yes{border-left:4px solid var(--ok)}.rspanel.rsp-no{border-left:4px solid var(--no)}.rspanel.rsp-maybe{border-left:4px solid var(--mb)}.rspanel.rsp-none{border-left:4px solid var(--mut)}
+.rsppl{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px 12px}.rsppl li{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:15px}
+.rsppl .no{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 4px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);font:700 14px "Barlow Condensed",sans-serif}.rsppl .no.st{font:500 11px "Noto Sans TC",sans-serif}
+.next .rsp{color:#f3f1ea;border-color:#ffffff55}.next .rsp .ic{color:inherit}.next .rspanel{color:var(--ink)}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -659,9 +669,18 @@ function renderHead(){
 function rsvpHTML(e){
   const rs=S.rsvpBy[e.id]||{},mine=rs[S.me];const g=k=>Object.keys(rs).filter(u=>rs[u]===k&&(S.team.memberIds||[]).includes(u));
   const y=g('yes'),n=g('no'),m=g('maybe');
-  return `<div class="rs row" style="margin-top:8px"><button class="sm y w" data-act="rsvp" data-v="yes" data-id="${esc(e.id)}" aria-pressed="${mine==='yes'}">出席 ${y.length}</button><button class="sm n w" data-act="rsvp" data-v="no" data-id="${esc(e.id)}" aria-pressed="${mine==='no'}">請假 ${n.length}</button><button class="sm m w" data-act="rsvp" data-v="maybe" data-id="${esc(e.id)}" aria-pressed="${mine==='maybe'}">未定 ${m.length}</button></div>`+
-   (y.length||n.length||m.length?`<div class="who">${y.length?'出席：'+y.map(u=>esc(nm(u))).join('、'):''}${n.length?'　請假：'+n.map(u=>esc(nm(u))).join('、'):''}${m.length?'　未定：'+m.map(u=>esc(nm(u))).join('、'):''}</div>`:'');
+  return `<div class="rs row" style="margin-top:8px;align-items:center"><span class="rslab">我</span><button class="sm y w" data-act="rsvp" data-v="yes" data-id="${esc(e.id)}" aria-pressed="${mine==='yes'}">出席</button><button class="sm n w" data-act="rsvp" data-v="no" data-id="${esc(e.id)}" aria-pressed="${mine==='no'}">請假</button><button class="sm m w" data-act="rsvp" data-v="maybe" data-id="${esc(e.id)}" aria-pressed="${mine==='maybe'}">未定</button></div>`+
+   rsList(e,{yes:y,no:n,maybe:m});
 }
+const RSG=[['yes','出席','✓'],['no','請假','✕'],['maybe','未定','?'],['none','未回覆','–']];
+function rsSortKey(u){const t=nm(u),m=t.match(/^#(\d+)/);return m?[1,+m[1],t]:[0,0,t]}
+function rsList(e,gs){const mem=S.team.memberIds||[],rs=S.rsvpBy[e.id]||{};gs.none=mem.filter(u=>!rs[u]);
+  for(const k in gs)gs[k]=[...gs[k]].sort((a,b)=>{const x=rsSortKey(a),y=rsSortKey(b);return x[0]-y[0]||x[1]-y[1]||x[2].localeCompare(y[2],'zh-Hant')});
+  const open=(S.rsOpen||{})[e.id];
+  const pills=RSG.map(([k,l,ic])=>`<button type="button" class="rsp rsp-${k}" data-act="rs-open" data-id="${esc(e.id)}" data-v="${k}" aria-expanded="${open===k}"><span class="ic">${ic}</span>${l} <b>${gs[k].length}</b></button>`).join('');
+  const body=open?`<div class="rspanel rsp-${open}"><div class="rsph"><b>${RSG.find(x=>x[0]===open)[1]}（${gs[open].length} 人）</b><button type="button" class="sm" data-act="rs-open" data-id="${esc(e.id)}" data-v="${open}">收起</button></div>${gs[open].length?`<ol class="rsppl">${gs[open].map(u=>{const t=nm(u),m=t.match(/^#(\d+)\s*(.*)$/);return `<li>${m?`<span class="no">${esc(m[1])}</span><span>${esc(m[2])}</span>`:`<span class="no st">${S.team.roles?.[u]==='coach'?'教':'職'}</span><span>${esc(t)}</span>`}</li>`}).join('')}</ol>`:'<p class="mut small" style="margin:6px 0 0">目前沒有人</p>'}</div>`:'';
+  resolveNames(mem);
+  return `<div class="rsbar" role="group" aria-label="出缺席名單"><span class="rslab">名單</span>${pills}</div>${body}`}
 function evTitle(e){return e.type==='match'?(e.title?esc(e.title)+' ':'')+(e.opp?'vs '+esc(e.opp):''):esc(e.title||TYPE[e.type]||'活動')}
 function evItem(e){
   const d=new Date(e.date+'T00:00'),r=result(e);
@@ -1194,6 +1213,7 @@ document.addEventListener('click',async e=>{
   if(act==='an-reads'){AN.reads=AN.reads===id?null:id;renderReminders();return}
   if(act==='an-edit'){const r=S.reminders.find(x=>x.id===id);if(r&&S.coach)anOpen(r);return}
   if(act==='an-del'){if(S.coach&&arm(b,'確定刪除？'))await run(()=>tref().collection('reminders').doc(id).delete(),'公告已刪除');return}
+  if(act==='rs-open'){S.rsOpen=S.rsOpen||{};S.rsOpen[id]=S.rsOpen[id]===v?null:v;renderAll();return}
   if(act==='rename'){openRename();return}
   if(act==='g-new'){openGForm(null);return}
   if(act==='g-open'){if(e.target.closest('a'))return;RS.open=RS.open===id?null:id;renderRecords();if(RS.open)$('#gDetail').scrollIntoView({behavior:'smooth',block:'start'});return}
