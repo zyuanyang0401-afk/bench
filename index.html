@@ -78,6 +78,7 @@ ul.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .chk{width:28px;height:28px;min-height:28px;padding:0;border-radius:8px;border:2px solid var(--mut);background:transparent;color:transparent;display:grid;place-items:center}
 .chk[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}.chk:disabled{cursor:default;opacity:.8}
 .rmt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:16px}
+.rmt>span:first-child{white-space:pre-wrap;overflow-wrap:anywhere}.rmacts{display:flex;gap:6px}.rmedit{display:grid;gap:8px}.rmedit textarea{width:100%;min-height:72px;font:inherit;font-size:16px;resize:vertical}.rmeb{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;justify-content:space-between}.rmeb label{display:grid;gap:4px}
 .rm.done .rmt span:first-child{text-decoration:line-through;color:var(--mut)}
 .due{font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}.due.soon{color:var(--acc)}.due.over{color:#fff;background:var(--no);border-radius:999px;padding:1px 8px}
 .rmdel{min-height:32px}
@@ -226,7 +227,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div class="stats"><div class="card"><span class="num" id="sPlayers">0</span><span class="mut small">位球員</span></div><div class="card"><span class="num" id="sUp">0</span><span class="mut small">場即將到來的比賽</span></div><div class="card"><span class="num" id="sUpP">0</span><span class="mut small">次即將到來的練球</span></div><div class="card"><span class="num" id="sPlays">0</span><span class="mut small">套戰術</span></div><div class="card"><span class="num" id="sNotes">0</span><span class="mut small">篇筆記</span></div></div>
       <div class="grid2"><div id="nextBox"></div><div style="display:grid;gap:24px;align-content:start">
         <section class="card rmd"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">提醒事項</h3><span class="mut small" id="rmCount"></span></div>
-          <form id="rmF" class="coach-only w rmform"><input name="text" required maxlength="120" placeholder="例如：繳球衣費、集合時間" aria-label="提醒內容"><input type="date" name="due" aria-label="期限（可不填）" title="期限（可不填）"><button class="pri">新增</button></form>
+          <form id="rmF" class="coach-only w rmform"><input name="text" required maxlength="1000" placeholder="例如：繳球衣費、集合時間" aria-label="提醒內容"><input type="date" name="due" aria-label="期限（可不填）" title="期限（可不填）"><button class="pri">新增</button></form>
           <ul class="rmlist" id="rmList"></ul>
           <button type="button" class="sm hide" id="rmDoneT" style="margin-top:8px"></button></section>
         <section class="card bday" id="bdayBox"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0" id="bdayT">本月壽星</h3><span class="mut small" id="bdayN"></span></div><ul class="bdl" id="bdayList"></ul></section>
@@ -702,14 +703,20 @@ function renderReminders(){
   const item=r=>{const di=dueInfo(r.due),can=S.coach&&!S.ro;return `<li class="rm${r.done?' done':''}">
     <button type="button" class="chk" data-act="rm-toggle" data-id="${esc(r.id)}" aria-pressed="${!!r.done}" aria-label="${r.done?'標記為未完成':'標記為完成'}" ${can?'':'disabled'}><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="rmt"><span>${esc(r.text)}</span>${di&&!r.done?`<span class="due ${di.cls}">${di.txt}</span>`:''}</div>
-    ${can?`<button type="button" class="sm danger rmdel" data-act="rm-del" data-id="${esc(r.id)}" aria-label="刪除提醒">刪除</button>`:''}</li>`};
+    ${can?`<div class="rmacts"><button type="button" class="sm" data-act="rm-edit" data-id="${esc(r.id)}">編輯</button><button type="button" class="sm danger rmdel" data-act="rm-del" data-id="${esc(r.id)}" aria-label="刪除提醒">刪除</button></div>`:''}</li>`};
+  const editItem=r=>`<li class="rm" style="grid-template-columns:minmax(0,1fr)"><form class="rmedit" data-id="${esc(r.id)}"><textarea name="text" required maxlength="1000" aria-label="提醒內容">${esc(r.text)}</textarea><div class="rmeb"><label class="small mut">期限（可不填）<input type="date" name="due" value="${esc(r.due||'')}"></label><div class="rmacts"><button type="button" class="sm" data-act="rm-cancel">取消</button><button class="sm pri">儲存</button></div></div></form></li>`;
+  const ed=$('#rmList .rmedit');const draft=ed&&ed.dataset.id===S.rmEdit?{t:ed.text.value,d:ed.due.value}:null;
   const shown=S.showDone?[...open,...done]:open;
-  $('#rmList').innerHTML=shown.length?shown.map(item).join(''):`<li class="mut small" style="padding:6px 0">${all.length?'目前的提醒都完成了。':'目前沒有提醒事項。'+(S.coach?'用上面的欄位新增，例如繳費、集合時間、要帶的裝備。':'')}</li>`;
+  $('#rmList').innerHTML=shown.length?shown.map(r=>r.id===S.rmEdit&&S.coach&&!S.ro?editItem(r):item(r)).join(''):`<li class="mut small" style="padding:6px 0">${all.length?'目前的提醒都完成了。':'目前沒有提醒事項。'+(S.coach?'用上面的欄位新增，例如繳費、集合時間、要帶的裝備。':'')}</li>`;
+  {const f=$('#rmList .rmedit');if(f&&draft){f.text.value=draft.t;f.due.value=draft.d}}
   $('#rmCount').textContent=open.length?`${open.length} 件待辦`:'';
   const t=$('#rmDoneT');t.classList.toggle('hide',!done.length);t.textContent=S.showDone?'隱藏已完成':`顯示已完成（${done.length}）`;
 }
 $('#rmF').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,text=f.text.value.trim();if(!text)return;
   const ok=await run(()=>tref().collection('reminders').add({text,due:f.due.value||'',done:false,by:S.me,createdAt:Date.now()}),'提醒已新增');if(ok!==false)f.reset()});
+$('#rmList').addEventListener('submit',async e=>{const f=e.target.closest('.rmedit');if(!f)return;e.preventDefault();const text=f.text.value.trim();if(!text){f.text.focus();return}
+  const id=f.dataset.id;const ok=await run(()=>tref().collection('reminders').doc(id).update({text,due:f.due.value||''}),'提醒已更新');if(ok!==false){S.rmEdit=null;renderReminders()}});
+$('#rmList').addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.closest('.rmedit')){S.rmEdit=null;renderReminders()}});
 $('#rmDoneT').addEventListener('click',()=>{S.showDone=!S.showDone;renderReminders()});
 
 /* ---------- 比賽紀錄 ---------- */
@@ -885,6 +892,8 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const {act,id,v}=b.dataset;
   if(act==='rsvp'){const cur=(S.rsvpBy[id]||{})[S.me];const ref=tref().collection('rsvps').doc(id+':'+S.me);await run(()=>cur===v?ref.delete():ref.set({event:id,user:S.me,status:v}));return}
   if(act==='rm-toggle'){const r=S.reminders.find(x=>x.id===id);if(!r||!S.coach)return;await run(()=>tref().collection('reminders').doc(id).update({done:!r.done,doneAt:r.done?0:Date.now()}),r.done?'已改回待辦':'已完成');return}
+  if(act==='rm-edit'){S.rmEdit=id;renderReminders();const t=$('#rmList .rmedit textarea');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}return}
+  if(act==='rm-cancel'){S.rmEdit=null;renderReminders();return}
   if(act==='rm-del'){if(arm(b,'確定？'))await run(()=>tref().collection('reminders').doc(id).delete(),'提醒已刪除');return}
   if(act==='ics'){const ev=S.events.find(x=>x.id===id);if(ev)icsDownload([ev],(ev.date||'event')+' '+calTitle(ev).replace(/[\\/:*?"<>|]/g,''));return}
   if(act==='ics-all'){icsDownload(sortedEvents().filter(x=>x.date>=today()),((S.team&&S.team.name)||'球隊')+' 行程');return}
