@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796230939">
+<meta name="bench-build" content="1796232288">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -243,6 +243,18 @@ body:not(.head) .head-only{display:none!important}
 .rsppl .no{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 4px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);font:700 14px "Barlow Condensed",sans-serif}.rsppl .no.st{font:500 11px "Noto Sans TC",sans-serif}
 .next .rsp{color:#f3f1ea;border-color:#ffffff55}.next .rsp .ic{color:inherit}.next .rspanel{color:var(--ink)}
 .glist .gdet{list-style:none;margin:-4px 0 6px}.glist .gdet #gDetail{border-top-left-radius:0;border-top-right-radius:0;border-color:var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.06)}.gcard.on{border-color:var(--acc);border-bottom-left-radius:0;border-bottom-right-radius:0}.gcard{scroll-margin-top:12px}
+.bell{all:unset;cursor:pointer;position:relative;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--ink)}.bell:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.bell:focus-visible{outline:3px solid var(--acc)}
+.bdg{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#e5341b;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;border:2px solid var(--bg)}
+.ntp{position:fixed;z-index:180;top:60px;right:max(12px,calc((100vw - 1200px)/2));width:min(420px,calc(100vw - 24px));max-height:min(70vh,640px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.22)}
+.ntph{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line)}.ntph b{font-size:17px}
+.ntl{list-style:none;margin:0;padding:6px 10px 10px}.nti{padding:12px 6px;border-bottom:1px solid var(--line);display:grid;gap:8px}.nti:last-child{border-bottom:0}
+.ntt{display:grid;gap:2px;padding-left:10px;border-left:3px solid var(--mut)}.nt-match .ntt{border-color:var(--acc)}.nt-practice .ntt{border-color:var(--grey)}.nt-an .ntt{border-color:#e5341b}.nt-imp .ntt{border-color:var(--no)}.nt-note .ntt{border-color:#2f4b7c}
+.ntacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-left:13px}.ntacts .rs{margin:0}
+.ntban{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#e5341b;color:#fff;animation:ntin .4s ease-out}.ntban>div{flex:1;min-width:0}.ntban .ntbt{font-size:16px}.ntban .ntbs{opacity:.92;margin-top:2px}.ntban .sm{background:#fff;color:#c12a14;border-color:#fff;font-weight:700}.ntbi{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);animation:ring 2.4s ease-in-out 1s 2}
+@keyframes ntin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}@keyframes ring{0%,100%{transform:rotate(0)}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}50%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.ntban,.ntbi{animation:none}}
+.flash{animation:flash 1.8s ease-out}@keyframes flash{0%,35%{box-shadow:0 0 0 3px var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--panel))}100%{box-shadow:0 0 0 0 transparent}}
+@media(max-width:600px){.ntp{top:56px;left:12px;right:12px;width:auto}}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -260,7 +272,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo">BENCH<b>.</b> 球隊管理</div>
   <div class="sp"></div>
   <select id="teamSel" aria-label="切換球隊" class="hide" style="width:auto;max-width:260px"></select>
-  <span class="me" id="meName"></span><button type="button" class="sm hide" id="reloadBtn" aria-label="重新整理" title="重新整理">↻ 重新整理</button><button type="button" class="sm hide" id="signOut">登出</button>
+  <button type="button" class="bell hide" id="bell" aria-label="通知" aria-expanded="false" aria-controls="ntPanel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6zM9.5 19a2.5 2.5 0 0 0 5 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="bdg hide" id="bellN"></span></button><span class="me" id="meName"></span><button type="button" class="sm hide" id="reloadBtn" aria-label="重新整理" title="重新整理">↻ 重新整理</button><button type="button" class="sm hide" id="signOut">登出</button>
 </div>
 
 <section id="login" class="wrap gate hide" style="text-align:center;justify-items:center">
@@ -296,12 +308,14 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </div></div>
   <div class="ptr" id="ptr" aria-hidden="true"><span>↓ 放開重新整理</span></div>
   <div class="upd hide" id="upd" role="status"><span>網站有新版本</span><button type="button" class="sm pri" id="updGo">更新</button></div>
+  <div class="ntp hide" id="ntPanel" role="dialog" aria-label="通知"><div class="ntph"><b>通知</b><span style="flex:1"></span><button type="button" class="sm" id="ntAll">全部標為已讀</button><button type="button" class="sm" id="ntClose" aria-label="關閉">✕</button></div><ul class="ntl" id="ntList"></ul></div>
   <main class="wrap">
     <div class="a2hs hide" id="a2hs"><img src="assets/apple-touch-icon.png" alt="" width="40" height="40"><div><b>把網站加到主畫面</b><span class="mut small">像 App 一樣從桌面打開，全螢幕使用</span></div><button type="button" class="sm pri" id="a2hsGo">怎麼加</button><button type="button" class="a2x" id="a2hsX" aria-label="不要再提示">✕</button></div>
     <div class="a2m hide" id="a2m" role="dialog" aria-modal="true" aria-labelledby="a2mT"><div class="card a2c"><h3 id="a2mT">加到主畫面</h3><ol id="a2mSteps"></ol><p class="mut small" id="a2mNote"></p><div class="row" style="justify-content:flex-end"><button type="button" class="sm" id="a2mClose">知道了</button></div></div></div>
     <section class="view" id="v-overview">
       <div id="linkBox" class="card linkbox hide"><div><h3 style="margin:0 0 4px">你是名單上的哪一位？</h3><p class="mut small" style="margin:0">球員選自己的背號和名字；教練、球隊經理在選單最上面。選好之後，出缺席和成員名單會顯示名單上的名字。</p></div>
         <div class="row"><select id="linkSel" aria-label="選擇你在名單上的名字" style="width:auto;min-width:180px"></select><button type="button" class="pri" id="linkOk">確認</button><button type="button" class="sm" id="linkSkip">我不在名單上</button></div></div>
+      <div class="ntban hide" id="ntBanner"><span class="ntbi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6zM9.5 19a2.5 2.5 0 0 0 5 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><div><div class="ntbt"></div><div class="ntbs small"></div></div><button type="button" class="sm" id="ntBanGo">查看</button></div>
       <section class="card ann" id="annBox"><div class="annh"><h3 style="margin:0">公告</h3><span class="newb hide" id="annNewN"></span><span style="flex:1"></span><button type="button" class="sm pri coach-only" id="annAdd">＋ 發公告</button></div>
         <form class="annf hide" id="annF"><input type="hidden" name="id">
           <input name="title" required maxlength="60" placeholder="標題，例如：週六比賽集合時間改 13:30" aria-label="公告標題">
@@ -565,7 +579,7 @@ $('#signOut').addEventListener('click',async()=>{await sb.auth.signOut();locatio
 })();
 async function start(session){
   if(S.me)return;show('#login',false);show('#loading',true);
-  S.me=session.user.id;S.user=userAPI;S.assets=assetsAPI;S.db=true;show('#signOut',true);
+  S.me=session.user.id;S.user=userAPI;S.assets=assetsAPI;S.db=true;show('#signOut',true);show('#bell',true);
   if(location.hash.includes('access_token')||/[?&]code=/.test(location.search))history.replaceState(null,'',location.pathname);
   const md=session.user.user_metadata||{};const nmv=md.full_name||md.name||session.user.email||'';S.names[S.me]=nmv;$('#meName').textContent=nmv;
   sb.from('profiles').select('name').eq('id',S.me).then(r=>{const n=r.data&&r.data[0]&&r.data[0].name;if(n){S.names[S.me]=n;$('#meName').textContent=n;if(S.team)renderAll()}});
@@ -656,7 +670,7 @@ setInterval(tickCd,1000);
 /* ---------- render ---------- */
 function result(e){if(e.type!=='match'||e.us===''||e.us==null||e.them===''||e.them==null)return null;const a=+e.us,b=+e.them;return a>b?'W':a<b?'L':'D'}
 function sortedEvents(){return [...S.events].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))}
-function renderAll(){if(!S.team)return;renderHead();renderOverview();renderEvents();renderRoster();renderMembers();renderPlays();renderNotes();renderReminders();renderLinkBox();renderBday();renderRecords();renderPhotos();tickCd();hydrate()}
+function renderAll(){if(!S.team)return;renderHead();renderOverview();renderEvents();renderRoster();renderMembers();renderPlays();renderNotes();renderReminders();renderLinkBox();renderBday();renderRecords();renderPhotos();renderNotif();tickCd();hydrate()}
 
 function renderHead(){
   const t=S.team;$('#tName').textContent=t.name||'';
@@ -685,7 +699,7 @@ function rsList(e,gs){const mem=S.team.memberIds||[],rs=S.rsvpBy[e.id]||{};gs.no
 function evTitle(e){return e.type==='match'?(e.title?esc(e.title)+' ':'')+(e.opp?'vs '+esc(e.opp):''):esc(e.title||TYPE[e.type]||'活動')}
 function evItem(e){
   const d=new Date(e.date+'T00:00'),r=result(e);
-  return `<li class="ev"><div class="evd"><span class="num">${d.getDate()||''}</span><span>${d.getMonth()+1}月 週${WD[d.getDay()]||''}</span></div><div>
+  return `<li class="ev" data-eid="${esc(e.id)}"><div class="evd"><span class="num">${d.getDate()||''}</span><span>${d.getMonth()+1}月 週${WD[d.getDay()]||''}</span></div><div>
    <div><span class="tag t-${esc(e.type)}${e.type==='match'?' mc-'+esc(mc(e)):''}">${esc(e.type==='match'?MCAT[mc(e)]:(TYPE[e.type]||'活動'))}</span><b>${evTitle(e)||'比賽'}</b>${e.date>=today()?`<span class="badge" data-cds="${esc(cdKey(e))}"></span>`:''}${r?` <span class="res ${r}">${{W:'勝',L:'敗',D:'和'}[r]} ${esc(e.us)}:${esc(e.them)}</span>`:''}</div>
    <div class="evmeta"><span class="nw">${esc(e.time||'時間未定')}</span>${e.place?'<span class="sep">·</span>'+esc(e.place):''}</div>${e.notes?`<div class="evnote">${esc(e.notes)}</div>`:''}${vidHTML(e)}
    ${calHTML(e)}${rsvpHTML(e)}
@@ -860,7 +874,7 @@ $('#nF').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   if(S.coach)d.pin=f.pin.checked;
   if(NVID.has(d.cat)&&!d.videos.length&&!d.body){toast('放一個影片連結，或寫點內容');f.vids.focus();return}
   const id=f.id.value,col=tref().collection('notes');
-  const ok=await run(()=>id?col.doc(id).update(d):col.add({...d,by:S.me}),id?'已更新':'已新增到知識庫');if(ok!==false){NST.g.add(d.pin?'置頂':d.cat);nSave();if(id)NST.n.add(id);else if(ok&&ok.id)NST.n.add(ok.id);renderNotes();resetForm(f,'#nFT','新增到知識庫');syncNCat()}});
+  const ok=await run(()=>id?col.doc(id).update(d):col.add({...d,by:S.me,createdAt:Date.now()}),id?'已更新':'已新增到知識庫');if(ok!==false){NST.g.add(d.pin?'置頂':d.cat);nSave();if(id)NST.n.add(id);else if(ok&&ok.id)NST.n.add(ok.id);renderNotes();resetForm(f,'#nFT','新增到知識庫');syncNCat()}});
 syncNCat();
 
 
@@ -1129,6 +1143,52 @@ document.addEventListener('keydown',e=>{if(PH.i<0)return;if(e.key==='Escape')phC
  $('#a2m').addEventListener('click',e=>{if(e.target.id==='a2m')$('#a2m').classList.add('hide')});
  $('#a2hsX').addEventListener('click',()=>{try{localStorage.setItem('bench.a2hs','off')}catch(e){}$('#a2hs').classList.add('hide');toast('之後想加，可以用瀏覽器的「分享」→「加入主畫面」')});
 }
+/* ---------- 通知中心 ---------- */
+const NT={open:false,fl:null};
+const BELL='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6zM9.5 19a2.5 2.5 0 0 0 5 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const ntRead=(id)=>((S.rsvpBy||{})[id]||{})[S.me]==='read';
+function evPlain(e){return e.type==='match'?`${MCAT[mc(e)]}${e.title?' '+e.title:''}${e.opp?' vs '+e.opp:''}`:(e.title||TYPE[e.type]||'活動')}
+function evWhen(e){const d=new Date(e.date+'T00:00');return `${d.getMonth()+1}/${d.getDate()}（週${WD[d.getDay()]}）${e.time?' '+e.time:''}${e.place?' · '+e.place:''}`}
+function ntItems(){if(!S.team||!S.me||!S.rsvpLoaded)return [];const t=today(),lim=new Date(Date.now()+14*864e5).toISOString().slice(0,10),out=[];
+  for(const e of sortedEvents())if(e.date>=t&&e.date<=lim&&!((S.rsvpBy[e.id]||{})[S.me]))out.push({k:'ev',id:e.id,cls:e.type==='match'?'match':'practice',title:evPlain(e)+'：還沒回覆出缺席',sub:evWhen(e),at:0});
+  for(const r of S.reminders)if(r.title!=null&&r.by!==S.me&&!ntRead(r.id))out.push({k:'an',id:r.id,cls:r.imp?'imp':'an',title:'新公告：'+r.title,sub:nm(r.by)+(r.createdAt?' · '+anAgo(r.createdAt):''),at:r.createdAt||0});
+  for(const n of S.notes)if(n.createdAt&&n.by!==S.me&&Date.now()-n.createdAt<30*864e5&&!ntRead(n.id))out.push({k:'n',id:n.id,cls:'note',title:`知識庫新增${nCat(n)}：${n.title}`,sub:nm(n.by)+' · '+anAgo(n.createdAt),at:n.createdAt});
+  const ev=out.filter(x=>x.k==='ev');if(ev.length>3){const rest=ev.slice(3);out.splice(out.indexOf(rest[0]),rest.length,{k:'evmore',id:'',cls:'practice',title:`還有 ${rest.length} 個行程沒回覆出缺席`,sub:rest.map(x=>x.sub.split(' ')[0]).join('、'),n:rest.length})}
+  return out}
+function ntMarkRead(id){if(!id||!S.me||S.ro||ntRead(id))return;tref().collection('rsvps').doc(id+':'+S.me).set({event:id,user:S.me,status:'read'}).catch(()=>{})}
+function renderNotif(){const items=ntItems(),n=items.reduce((a,x)=>a+(x.n||1),0),b=$('#bellN');if(!b)return;
+  b.textContent=n>9?'9+':n;b.classList.toggle('hide',!n);$('#bell').setAttribute('aria-label',n?`通知（${n} 則未處理）`:'通知');
+  const evN=items.reduce((a,x)=>a+(x.k==='ev'?1:x.k==='evmore'?x.n:0),0),anN=items.filter(x=>x.k==='an').length,noN=items.filter(x=>x.k==='n').length;
+  const ban=$('#ntBanner');ban.classList.toggle('hide',!n);
+  ban.querySelector('.ntbt').innerHTML=n?`你有 <b>${n}</b> 件事還沒處理`:'';
+  ban.querySelector('.ntbs').textContent=[evN&&`${evN} 個行程還沒回覆出缺席`,anN&&`${anN} 則新公告`,noN&&`${noN} 則知識庫新內容`].filter(Boolean).join('、');
+  const on=v=>$('#v-'+v)?.classList.contains('on');
+  $('#tabs a[href="#schedule"]')?.classList.toggle('dot',evN>0&&!on('schedule'));$('#tabs a[href="#notes"]')?.classList.toggle('dot',noN>0&&!on('notes'));
+  const L=$('#ntList');
+  L.innerHTML=n?items.map(x=>`<li class="nti nt-${x.cls}"><div class="ntt"><b>${esc(x.title)}</b><span class="mut small">${esc(x.sub)}</span></div>
+    <div class="ntacts">${x.k==='ev'?`<div class="rs row"><button class="sm y" data-act="rsvp" data-v="yes" data-id="${esc(x.id)}">出席</button><button class="sm n" data-act="rsvp" data-v="no" data-id="${esc(x.id)}">請假</button><button class="sm m" data-act="rsvp" data-v="maybe" data-id="${esc(x.id)}">未定</button></div>`:''}
+    <button type="button" class="sm pri" data-act="nt-go" data-v="${x.k}" data-id="${esc(x.id)}">${x.k==='evmore'?'到行程頁回覆 →':'點我前往 →'}</button></div></li>`).join('')
+    :'<li class="mut" style="padding:18px 4px;text-align:center">全部都處理好了 👍</li>';
+  show('#ntAll',items.some(x=>x.k==='an'||x.k==='n'));
+  if(NT.fl&&Date.now()<NT.fl.until){const el=ntFind(NT.fl.k,NT.fl.id);if(el&&!el.classList.contains('flash'))el.classList.add('flash')}
+}
+function ntToggle(v){NT.open=v==null?!NT.open:v;$('#ntPanel').classList.toggle('hide',!NT.open);$('#bell').setAttribute('aria-expanded',NT.open);if(NT.open)renderNotif()}
+function ntFind(k,id){return k==='ev'?$$('#evList li.ev').find(x=>x.dataset.eid===id):k==='an'?$('#annBox'):k==='n'?$$('#nList .nrow').find(x=>x.dataset.id===id)?.closest('.ni'):null}
+function ntFlash(el,k,id){NT.fl={k,id,until:Date.now()+1800};if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function ntGo(k,id){ntToggle(false);
+  if(k==='evmore'){S.evF='up';$$('#evFilter [data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='up'));location.hash='schedule';setTimeout(()=>{renderEvents();scrollTo({top:0,behavior:'smooth'})},80);return}
+  if(k==='ev'){S.evF='up';$$('#evFilter [data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='up'));location.hash='schedule';setTimeout(()=>{renderEvents();ntFlash(ntFind('ev',id),'ev',id)},80)}
+  else if(k==='an'){location.hash='overview';setTimeout(()=>ntFlash(ntFind('an'),'an'),80)}
+  else if(k==='n'){const n=S.notes.find(x=>x.id===id);if(!n)return;ntMarkRead(id);NST.g.add(n.pin?'置頂':nCat(n));NST.n.add(id);nSave();$('#nSearch').value='';S.nCat='全部';location.hash='notes';
+    setTimeout(()=>{renderNotes();ntFlash(ntFind('n',id),'n',id)},80)}}
+$('#bell').addEventListener('click',e=>{e.stopPropagation();ntToggle()});
+$('#ntClose').addEventListener('click',()=>ntToggle(false));
+$('#ntBanGo').addEventListener('click',e=>{e.stopPropagation();ntToggle(true)});
+$('#ntAll').addEventListener('click',()=>{ntItems().filter(x=>x.k!=='ev').forEach(x=>ntMarkRead(x.id));toast('已全部標為已讀')});
+document.addEventListener('click',e=>{if(NT.open&&!e.target.closest('#ntPanel,#bell'))ntToggle(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&NT.open)ntToggle(false)});
+addEventListener('hashchange',()=>{if(S.team)setTimeout(renderNotif,0)});
+
 /* ---------- views ---------- */
 const VIEWS=['overview','schedule','records','photos','roster','tactics','notes'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v))}
@@ -1231,7 +1291,8 @@ document.addEventListener('click',async e=>{
   if(act==='del-ev'){if(arm(b))await run(()=>tref().collection('events').doc(id).delete(),'行程已刪除');return}
   if(act==='edit-p'){const self=!S.coach&&(S.linkBy||{})[S.me]===id;if((!S.coach&&!self)||S.ro)return;const p=S.players.find(x=>x.id===id),f=$('#pF');if(!p)return;f.classList.toggle('self',self);f.name.readOnly=self;document.body.classList.toggle('pself',self);if(p.pos&&![...f.pos.options].some(o=>o.value===p.pos))f.pos.add(new Option(p.pos,p.pos));for(const k of ['kind','name','num','pos','st','ht','wt','bd','tel'])f[k].value=p[k]??'';f.cap.checked=!p.kind&&!!p.cap;setTimeout(()=>f.name.focus({preventScroll:true}),400);f.id.value=id;$('#pFT').textContent=self?'編輯我的資料':p.kind?'編輯'+p.kind:'編輯球員';syncKind();resetPh(p);f.querySelector('.cancel').classList.remove('hide');show('#pDel',true);f.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(act==='del-p'){if(arm(b))await run(()=>tref().collection('players').doc(id).delete(),'已從名單移除');return}
-  if(act==='n-tog'){NST.n.has(id)?NST.n.delete(id):NST.n.add(id);renderNotes();return}
+  if(act==='n-tog'){if(NST.n.has(id))NST.n.delete(id);else{NST.n.add(id);ntMarkRead(id)}renderNotes();return}
+  if(act==='nt-go'){ntGo(v,id);return}
   if(act==='n-grp'){NST.g.has(v)?NST.g.delete(v):NST.g.add(v);nSave();renderNotes();return}
   if(act==='n-all'){if(v==='1')['置頂',...NCATS].forEach(c=>NST.g.add(c));else{NST.g.clear();NST.n.clear()}nSave();renderNotes();return}
   if(act==='vplay'){const t=b.closest('.vtile');if(t&&/^https:\/\/(www\.youtube-nocookie\.com|drive\.google\.com)\//.test(v)){t.querySelector('.vbtn').outerHTML=`<iframe class="vfr" src="${esc(v)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="影片"></iframe>`}return}
