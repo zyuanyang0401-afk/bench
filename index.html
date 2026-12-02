@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796232669">
+<meta name="bench-build" content="1796232889">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -258,6 +258,7 @@ body:not(.head) .head-only{display:none!important}
 .smeta{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--mut)}.smeta.liked{color:#e0245e}
 .soc{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.socbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .likeb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--ink);min-height:34px;box-sizing:border-box}.likeb svg{color:var(--mut)}.likeb.on{color:#e0245e;border-color:#e0245e;background:color-mix(in srgb,#e0245e 8%,transparent)}.likeb.on svg{color:#e0245e}.likeb:focus-visible{outline:3px solid var(--acc)}
+.rsp-like .ic{color:#e0245e}.rsp.rsp-like[aria-expanded=true]{color:#e0245e}.rspanel.rsp-like{border-left:4px solid #e0245e}
 .likeb.on svg{animation:pop .3s}@keyframes pop{50%{transform:scale(1.35)}}
 .ncl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.nc{padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.nch{display:flex;align-items:center;gap:8px}.nch b{font-size:13px}.nc p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
 .lnk{all:unset;cursor:pointer;font-size:12px;color:var(--mut);padding:2px 4px}.lnk:hover{color:var(--ink);text-decoration:underline}.lnk.danger{color:var(--no)}
@@ -857,7 +858,7 @@ function vidChip(u,i,n){const id=ytId(u),lab='比賽影片'+(n>1?' '+(i+1):'');
   return `<a class="vid" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span class="vtl"${id?` data-vt="${esc(id)}"`:''}>${esc(VT.get(id)||lab)}</span><span class="vsrc"> · ${esc(vidLabel(u))}</span></a>`}
 
 /* ---------- 知識庫：愛心、留言、@標記 ---------- */
-const NC={draft:{},pick:null};
+const NC={draft:{},pick:null,likeOpen:null};
 const HEART='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.5 0 5.4 3.5 4.1 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="currentColor"/></svg>';
 const BUBBLE='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const ncOf=id=>(S.comments||[]).filter(c=>c.note===id).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
@@ -867,7 +868,8 @@ function ncMembers(){return (S.team?.memberIds||[]).map(u=>({u,n:plainName(u),fu
 function ncBody(c){let h=linkify(c.body||'');for(const u of c.mentions||[]){const n=esc(plainName(u));if(n)h=h.split('@'+n).join(`<span class="ment${u===S.me?' me':''}">@${n}</span>`)}return h}
 function socialMeta(n){const lk=likesOf(n.id).length,cm=ncOf(n.id).length;return `${lk?`<span class="smeta${likesOf(n.id).includes(S.me)?' liked':''}">${HEART} ${lk}</span>`:''}${cm?`<span class="smeta">${BUBBLE} ${cm}</span>`:''}`}
 function socialHTML(n){const lk=likesOf(n.id),mine=lk.includes(S.me),cs=ncOf(n.id);
-  return `<div class="soc"><div class="socbar"><button type="button" class="likeb${mine?' on':''}" data-act="n-like" data-id="${esc(n.id)}" aria-pressed="${mine}">${HEART} ${mine?'已按讚':'讚'}${lk.length?' '+lk.length:''}</button>${lk.length?`<span class="mut small likers">${lk.slice(0,6).map(u=>esc(plainName(u))).join('、')}${lk.length>6?` 等 ${lk.length} 人`:''}</span>`:''}</div>
+  return `<div class="soc"><div class="socbar"><button type="button" class="likeb${mine?' on':''}" data-act="n-like" data-id="${esc(n.id)}" aria-pressed="${mine}">${HEART} ${mine?'已按讚':'讚'}${lk.length?' '+lk.length:''}</button>${lk.length?`<button type="button" class="rsp rsp-like" data-act="n-likers" data-id="${esc(n.id)}" aria-expanded="${NC.likeOpen===n.id}"><span class="ic">♥</span>按讚的人 <b>${lk.length}</b></button>`:''}</div>
+    ${lk.length&&NC.likeOpen===n.id?`<div class="rspanel rsp-like"><div class="rsph"><b>按讚的人（${lk.length} 人）</b><button type="button" class="sm" data-act="n-likers" data-id="${esc(n.id)}">收起</button></div><ol class="rsppl">${[...lk].sort((a,b)=>{const x=rsSortKey(a),y=rsSortKey(b);return x[0]-y[0]||x[1]-y[1]||x[2].localeCompare(y[2],'zh-Hant')}).map(u=>{const t=nm(u),m=t.match(/^#(\d+)\s*(.*)$/);return `<li>${m?`<span class="no">${esc(m[1])}</span><span>${esc(m[2])}</span>`:`<span class="no st">${S.team.roles?.[u]==='coach'?'教':'職'}</span><span>${esc(t)}</span>`}</li>`}).join('')}</ol></div>`:''}
     <ul class="ncl">${cs.map(c=>`<li class="nc" data-cid="${esc(c.id)}"><div class="nch"><b>${esc(nm(c.by))}</b><span class="mut small">${anAgo(c.createdAt)}</span><span style="flex:1"></span><button type="button" class="lnk" data-act="nc-reply" data-id="${esc(n.id)}" data-v="${esc(c.by)}">回覆</button>${c.by===S.me||S.coach?`<button type="button" class="lnk danger" data-act="nc-del" data-id="${esc(c.id)}">刪除</button>`:''}</div><p>${ncBody(c)}</p></li>`).join('')}</ul>
     ${S.ro?'':`<form class="ncf" data-id="${esc(n.id)}"><div class="ncwrap"><textarea class="ncin" name="body" rows="1" maxlength="1000" placeholder="留言討論…輸入 @ 可以標記隊友" aria-label="留言">${esc(NC.draft[n.id]||'')}</textarea><ul class="mpick hide" role="listbox"></ul></div><button class="sm pri">送出</button></form>`}</div>`}
 function ncPick(ta){const box=ta.parentElement.querySelector('.mpick'),pos=ta.selectionStart,before=ta.value.slice(0,pos),m=before.match(/(?:^|\s)@([^\s@]{0,12})$/);
@@ -1345,6 +1347,7 @@ document.addEventListener('click',async e=>{
   if(act==='del-p'){if(arm(b))await run(()=>tref().collection('players').doc(id).delete(),'已從名單移除');return}
   if(act==='n-tog'){if(NST.n.has(id))NST.n.delete(id);else{NST.n.add(id);ntMarkRead(id);ncMarkRead(id)}renderNotes();return}
   if(act==='n-like'){ncLike(id);return}
+  if(act==='n-likers'){NC.likeOpen=NC.likeOpen===id?null:id;renderNotes();return}
   if(act==='nc-del'){if(arm(b,'確定？'))await run(()=>tref().collection('notes').doc(id).delete(),'留言已刪除');return}
   if(act==='nc-reply'){const f=$$('#nList .ncf').find(x=>x.dataset.id===id);if(f){const n0=plainName(v),ta=f.body;if(v!==S.me&&n0&&!ta.value.includes('@'+n0))ta.value=('@'+n0+' '+ta.value).trimStart();NC.draft[id]=ta.value;ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ncGrow(ta)}return}
   if(act==='nt-go'){ntGo(v,id);return}
