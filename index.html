@@ -64,6 +64,7 @@ ul.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .evgrp+.evgrp{margin-top:18px}.evgrp h3{font-size:18px;display:flex;align-items:center;gap:4px;font-family:"Noto Sans TC",sans-serif;font-weight:500;color:var(--mut)}.evgrp h3 .tag{font-size:14px;padding:2px 10px}
 .rec{margin-left:auto;font:500 15px "Noto Sans TC",sans-serif;color:var(--mut);white-space:nowrap}.rec b{font:700 22px "Barlow Condensed",sans-serif;margin-left:6px}
 .msub+.msub{margin-top:6px}.msh{display:flex;align-items:center;gap:8px;margin:4px 0 8px;padding-left:12px;border-left:3px solid var(--acc)}.msh .rec b{font-size:18px}
+.tag.mc-fall{background:#5d5458}
 .tag.mc-friendly{background:transparent;color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
 .vids{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.vid{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--acc);text-decoration:none;border:1px solid var(--acc);border-radius:999px;padding:4px 12px;min-height:32px}.vid:hover{background:var(--acc);color:#fff}
 .evmeta{font-size:17px;font-weight:500;margin-top:4px;color:var(--ink)}.evmeta .sep{color:var(--mut);margin:0 6px}.evnote{font-size:16px;margin-top:4px;white-space:pre-wrap;color:var(--mut)}
@@ -239,7 +240,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <label>日期<input type="date" name="date" required></label><label>時間<input type="time" name="time"></label>
         <label class="full p-only">練球地點<select name="psel"></select></label>
         <label class="full" id="placeL"><span id="placeT">地點</span><input name="place" maxlength="80"></label>
-        <label class="m-only">賽事<select name="mcat"><option value="cup">大專盃</option><option value="friendly">友誼賽</option></select></label>
+        <label class="m-only">賽事<select name="mcat"><option value="cup">大專盃</option><option value="fall">秋季聯賽</option><option value="friendly">友誼賽</option></select></label>
         <label class="m-only">對手<input name="opp" maxlength="40"></label>
         <div class="m-only row" style="align-items:end"><label style="flex:1">我方得分<input type="number" name="us" min="0" inputmode="numeric"></label><label style="flex:1">對手得分<input type="number" name="them" min="0" inputmode="numeric"></label></div>
         <label class="full m-only">比賽影片連結<textarea name="vids" maxlength="2000" style="min-height:64px" placeholder="貼上 https:// 開頭的網址，有多段影片就一行貼一個"></textarea></label>
@@ -265,7 +266,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
           <label>我方得分<input type="number" name="us" min="0" inputmode="numeric"></label>
           <label>對手得分<input type="number" name="them" min="0" inputmode="numeric"></label>
         </div>
-        <datalist id="gCompList"><option>大專盃</option><option>友誼賽</option><option>校長盃</option><option>系際盃</option></datalist>
+        <datalist id="gCompList"><option>大專盃</option><option>秋季聯賽</option><option>友誼賽</option><option>校長盃</option><option>系際盃</option></datalist>
         <datalist id="gStageList"><option>預賽</option><option>複賽</option><option>八強</option><option>四強</option><option>決賽</option><option>季軍戰</option></datalist>
 
         <div class="sech" style="margin-top:18px"><h3 style="margin:0">球員數據</h3><span class="mut small">「中／投」例如 2 分球投 8 中 3，就填 3 和 8。得分、籃板會自動計算。</span></div>
@@ -575,7 +576,7 @@ function evItem(e){
    ${rsvpHTML(e)}
    <div class="row coach-only w" style="margin-top:8px"><button class="sm" data-act="edit-ev" data-id="${esc(e.id)}">${e.type==='match'?'編輯 / 填比分':'編輯'}</button><button class="sm" data-act="copy-ev" data-id="${esc(e.id)}">複製</button><button class="sm danger" data-act="del-ev" data-id="${esc(e.id)}">刪除</button></div></div></li>`;
 }
-const MCAT={cup:'大專盃',friendly:'友誼賽'};const mc=e=>e.mcat==='friendly'?'friendly':'cup';
+const MCAT={cup:'大專盃',fall:'秋季聯賽',friendly:'友誼賽'};const mc=e=>MCAT[e.mcat]?e.mcat:'cup';
 const isUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'&&!!x.hostname}catch(e){return false}};
 function vidLabel(u){try{const h=new URL(u).hostname.replace(/^www\.|^m\./,'');return /youtu\.?be/.test(h)?'YouTube':/facebook|fb\.watch/.test(h)?'Facebook':/drive\.google/.test(h)?'Google 雲端':/instagram/.test(h)?'Instagram':h}catch(e){return '連結'}}
 function vidHTML(e){const v=Array.isArray(e.videos)?e.videos.filter(isUrl):[];if(e.type!=='match'||!v.length)return '';
@@ -779,7 +780,7 @@ function gCheck(){const st=gReadStats(),sum=Object.values(st).reduce((t,s)=>t+gp
   const c=$('#gCheck');c.textContent=Object.keys(st).length?(us!==''&&+us!==sum?`個人得分加總 ${sum} 分，和「我方得分」${us} 分不同，請再確認。`:`個人得分加總 ${sum} 分。`):'';c.style.color=us!==''&&Object.keys(st).length&&+us!==sum?'var(--no)':'var(--mut)'}
 $('#gBoxEdit').addEventListener('input',gCheck);$('#gBoxEdit').addEventListener('change',gCheck);$('#gF').us.addEventListener('input',gCheck);
 $('#gFrom').addEventListener('change',e=>{const ev=S.events.find(x=>x.id===e.target.value);if(!ev)return;const f=$('#gF');
-  f.comp.value=ev.mcat==='friendly'?'友誼賽':'大專盃';f.stage.value=ev.title&&ev.title!=='大專盃'?ev.title:'';f.date.value=ev.date||'';f.opp.value=ev.opp||'';f.place.value=ev.place||'';f.us.value=ev.us??'';f.them.value=ev.them??'';f.season.value=seasonOf(ev.date);
+  f.comp.value=MCAT[mc(ev)];f.stage.value=ev.title&&!Object.values(MCAT).includes(ev.title)?ev.title:'';f.date.value=ev.date||'';f.opp.value=ev.opp||'';f.place.value=ev.place||'';f.us.value=ev.us??'';f.them.value=ev.them??'';f.season.value=seasonOf(ev.date);
   if(Array.isArray(ev.videos)&&ev.videos.length&&!f.vids.value)f.vids.value=ev.videos.filter(isUrl).join('\n');gCheck();toast('已帶入行程資料')});
 $('#gCancel').addEventListener('click',()=>$('#gF').classList.add('hide'));
 $('#gF').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
