@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796232889">
+<meta name="bench-build" content="1796233204">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -129,7 +129,9 @@ input.flash{outline:3px solid var(--acc);outline-offset:2px}
 .steps button{flex:none}.steps .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .steps .add{border-style:dashed}
 body.playing #tools,body.playing .steps{pointer-events:none;opacity:.55}
-.pgrp+.pgrp{margin-top:12px}.pgh{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.pgrp{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}.pgrp+.pgrp{margin-top:10px}.pgh{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 12px;min-height:46px}.pgh:hover{background:color-mix(in srgb,var(--acc) 5%,transparent)}.pgh:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}.pgrp.open>.pgh .chev{transform:rotate(90deg)}.pgrp>.list{padding:0 8px 8px}.pglast{min-width:0;flex:1 1 0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pgh .tag,.pgh>.mut{white-space:nowrap;flex:none}
+.pfh{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%}#playF.collapsed>:not(.pfh){display:none!important}#playF:not(.collapsed) .pfh .chev{transform:rotate(90deg)}
+@media(max-width:860px){#tacSide{display:contents!important}#tacSide>#playF{order:2}#tacSide>:not(#playF){order:-1}}
 .play{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}
 .play.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
@@ -455,8 +457,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
           <div class="steps" id="steps"></div>
         </div>
         <p class="mut small">白色是我方、深色是對手、黃色是球。<b>做動畫：</b>先在第 1 步排好起始站位 → 按「＋ 新增下一步」→ 把球員和球拖到下一個位置 → 重複，最後按「播放動畫」。想從中間播，先點那一步再按播放；停在最後一步時會從頭播。上一步的位置會留下淡淡的移動路線。<b>擋拆：</b>按「畫擋拆／掩護」，從掩護的球員拖向要卡位的地方，線尾會出現一條橫槓（⊥）。</p></div>
-      <div style="display:grid;gap:16px">
-        <form class="card f coach-only w" id="playF" style="grid-template-columns:minmax(0,1fr)"><h3>儲存戰術</h3>
+      <div style="display:grid;gap:16px" id="tacSide">
+        <form class="card f coach-only w collapsed" id="playF" style="grid-template-columns:minmax(0,1fr)"><button type="button" class="pfh" id="playFT" aria-expanded="false"><span class="chev" aria-hidden="true">›</span><h3 style="margin:0">儲存戰術</h3></button>
           <label>名稱<input name="name" required maxlength="40" placeholder="例如：牛角擋拆"></label>
           <label>分類<select name="cat"><optgroup label="進攻戰術"><option value="off-23">破 2-3 區域</option><option value="off-32">破 3-2 區域</option><option value="off-man">破盯人</option></optgroup><optgroup label="防守戰術"><option value="def">防守戰術</option></optgroup><optgroup label="發球戰術"><option value="slob">邊線戰術</option><option value="blob">底線戰術</option></optgroup><option value="">未分類</option></select></label>
           <label>說明<textarea name="desc" maxlength="1000" style="min-height:80px"></textarea></label>
@@ -811,15 +813,19 @@ function renderMembers(){
 }
 const PCAT={'off-23':'進攻｜破 2-3 區域','off-32':'進攻｜破 3-2 區域','off-man':'進攻｜破盯人','def':'防守戰術','slob':'邊線戰術','blob':'底線戰術'};
 const PORDER=['off-23','off-32','off-man','def','slob','blob',''];
+const PL=(()=>{let g=[];try{g=JSON.parse(localStorage.getItem('bench.pg')||'[]')}catch(e){}return{g:new Set(g)}})();
+const pgSave=()=>{try{localStorage.setItem('bench.pg',JSON.stringify([...PL.g]))}catch(e){}};
+function pgOpen(c,g,fv){return fv!=='all'||PL.g.has(c)||(g.some(p=>p.id===curPlay)&&PL.closed!==c)}
 function renderPlays(){
   const fv=$('#pcFilter').value,ck=p=>PCAT[p.cat]?p.cat:'';
   const ok=p=>fv==='all'||(fv==='off'?ck(p).startsWith('off'):fv==='none'?!ck(p):ck(p)===fv);
   const ps=[...S.plays].filter(ok).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   const item=p=>`<li class="play${curPlay===p.id?' on':''}" data-act="load-play" data-id="${esc(p.id)}"><div><b>${esc(p.name)}</b><div class="mut small">${Array.isArray(p.frames)&&p.frames.length>1?'動畫 '+p.frames.length+' 步':'靜態圖'}${p.desc?' · '+esc(p.desc.slice(0,40)):''}</div></div><button class="sm danger coach-only w" data-act="del-play" data-id="${esc(p.id)}">刪除</button></li>`;
-  $('#playList').innerHTML=ps.length?PORDER.map(c=>{const g=ps.filter(p=>ck(p)===c);return g.length?`<li class="pgrp"><div class="pgh"><span class="tag ${c.startsWith('off')?'t-match':c==='def'?'t-practice':''}">${esc(PCAT[c]||'未分類')}</span><span class="mut small">${g.length} 套</span></div><ul class="list">${g.map(item).join('')}</ul></li>`:''}).join('')
+  $('#playList').innerHTML=ps.length?PORDER.map(c=>{const g=ps.filter(p=>ck(p)===c);return g.length?`<li class="pgrp${pgOpen(c,g,fv)?' open':''}"><button type="button" class="pgh" data-act="pg-tog" data-v="${esc(c)}" aria-expanded="${pgOpen(c,g,fv)}"><span class="chev" aria-hidden="true">›</span><span class="tag ${c.startsWith('off')?'t-match':c==='def'?'t-practice':''}">${esc(PCAT[c]||'未分類')}</span><span class="mut small">${g.length} 套</span><span style="flex:1"></span>${pgOpen(c,g,fv)?'':`<span class="mut small pglast">${esc(g.map(p=>p.name).slice(0,3).join('、'))}${g.length>3?'…':''}</span>`}</button>${pgOpen(c,g,fv)?`<ul class="list">${g.map(item).join('')}</ul>`:''}</li>`:''}).join('')
     :`<li class="card mut small">${S.plays.length?'這個分類還沒有戰術。':'還沒有存下的戰術。'+(S.coach?'在場上排好站位、畫好跑位後存起來。':'')}</li>`;
   const p=S.plays.find(x=>x.id===curPlay);$('#playTitle').textContent=p?p.name:'戰術板';show('#updPlay',!!p);
 }
+$('#playFT').addEventListener('click',()=>{const f=$('#playF'),c=f.classList.toggle('collapsed');$('#playFT').setAttribute('aria-expanded',!c);if(!c)f.name.focus()});
 /* ---------- 知識庫 ---------- */
 const NCATS=['情蒐影片','比賽剪輯','提醒','戰術','訓練','體能','規則','其他'],NVID=new Set(['情蒐影片','比賽剪輯']);
 const PLAYI='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
@@ -1363,7 +1369,8 @@ document.addEventListener('click',async e=>{
   if(act==='approve'){await run(()=>API.setStatus(S.tid,id,'active'),'已同意加入');return}
   if(act==='reject'){if(!arm(b))return;await run(()=>API.removeMember(S.tid,id),'已拒絕申請');return}
   if(act==='del-play'){e.stopPropagation();if(arm(b)){await run(()=>tref().collection('plays').doc(id).delete(),'戰術已刪除');if(curPlay===id){curPlay=null;resetBoard()}}return}
-  if(act==='load-play'){const p=S.plays.find(x=>x.id===id);if(!p)return;stopAnim();curPlay=id;B={sport:p.sport||S.team.sport,frames:JSON.parse(JSON.stringify(Array.isArray(p.frames)&&p.frames.length?p.frames:[{tokens:p.tokens||[],arrows:p.arrows||[]}])),cur:0};B.frames.forEach(f=>{f.tokens=Array.isArray(f.tokens)?f.tokens:[];f.arrows=Array.isArray(f.arrows)?f.arrows:[]});drawBoard();const f=$('#playF');f.name.value=p.name||'';f.desc.value=p.desc||'';f.cat.value=PCAT[p.cat]?p.cat:'';renderPlays();return}
+  if(act==='pg-tog'){const c=v;const g=S.plays.filter(p=>(PCAT[p.cat]?p.cat:'')===c);if(pgOpen(c,g,$('#pcFilter').value)){PL.g.delete(c);PL.closed=c}else{PL.g.add(c);PL.closed=null}pgSave();renderPlays();return}
+  if(act==='load-play'){if(matchMedia('(max-width:860px)').matches)setTimeout(()=>$('#board').scrollIntoView({behavior:'smooth',block:'start'}),50);const p=S.plays.find(x=>x.id===id);if(!p)return;stopAnim();curPlay=id;B={sport:p.sport||S.team.sport,frames:JSON.parse(JSON.stringify(Array.isArray(p.frames)&&p.frames.length?p.frames:[{tokens:p.tokens||[],arrows:p.arrows||[]}])),cur:0};B.frames.forEach(f=>{f.tokens=Array.isArray(f.tokens)?f.tokens:[];f.arrows=Array.isArray(f.arrows)?f.arrows:[]});drawBoard();const f=$('#playF');f.name.value=p.name||'';f.desc.value=p.desc||'';f.cat.value=PCAT[p.cat]?p.cat:'';renderPlays();return}
 });
 $('#pcFilter').addEventListener('change',renderPlays);
 $('#evFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.evF=b.dataset.f;$$('#evFilter button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderEvents();tickCd()});
