@@ -221,6 +221,14 @@ body:not(.head) .head-only{display:none!important}
 .chkl{display:flex!important;align-items:center;gap:8px;flex-direction:row!important}.chkl input{width:20px;height:20px;min-height:20px}
 .a2hs{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.a2hs img{border-radius:10px;flex:none}.a2hs>div{flex:1;min-width:0;display:grid}.a2x{all:unset;cursor:pointer;color:var(--mut);padding:6px 8px;font-size:16px}
 .a2m{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.5);display:grid;place-items:end center;padding:12px}.a2c{width:min(460px,100%);margin-bottom:max(12px,env(safe-area-inset-bottom))}.a2c ol{padding-left:20px;line-height:1.9;margin:8px 0}.a2c svg{vertical-align:-3px}
+.ann{margin-bottom:24px}.annh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.newb{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#d4351c;border-radius:999px;padding:2px 8px}.impb{display:inline-block;font-size:11px;font-weight:700;color:var(--no);border:1px solid var(--no);border-radius:999px;padding:1px 7px}
+.annf{display:grid;gap:8px;margin-bottom:12px;padding:12px;border:1px dashed var(--line);border-radius:12px}.annf textarea{min-height:90px;font-size:16px}.annf input[name=title]{font-size:16px}
+.annl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.an{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.an.imp{border-color:var(--no);background:color-mix(in srgb,var(--no) 6%,var(--panel))}.an.new{box-shadow:inset 4px 0 0 #d4351c}
+.anh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.anh b{font-size:17px}.an p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 4px;font-size:15px}.an p a{color:var(--acc)}
+.anf{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}.lineb{color:#06c755;border-color:#06c755}.lineb svg{margin-right:4px}
+.anr{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 5%,transparent);display:grid;gap:6px;line-height:1.6}
+#tabs a.dot::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a3c;margin-left:5px;vertical-align:2px}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -278,12 +286,15 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <section class="view" id="v-overview">
       <div id="linkBox" class="card linkbox hide"><div><h3 style="margin:0 0 4px">你是名單上的哪一位？</h3><p class="mut small" style="margin:0">球員選自己的背號和名字；教練、球隊經理在選單最上面。選好之後，出缺席和成員名單會顯示名單上的名字。</p></div>
         <div class="row"><select id="linkSel" aria-label="選擇你在名單上的名字" style="width:auto;min-width:180px"></select><button type="button" class="pri" id="linkOk">確認</button><button type="button" class="sm" id="linkSkip">我不在名單上</button></div></div>
+      <section class="card ann" id="annBox"><div class="annh"><h3 style="margin:0">公告</h3><span class="newb hide" id="annNewN"></span><span style="flex:1"></span><button type="button" class="sm pri coach-only" id="annAdd">＋ 發公告</button></div>
+        <form class="annf hide" id="annF"><input type="hidden" name="id">
+          <input name="title" required maxlength="60" placeholder="標題，例如：週六比賽集合時間改 13:30" aria-label="公告標題">
+          <textarea name="body" maxlength="3000" placeholder="內容（選填）" aria-label="公告內容"></textarea>
+          <div class="row" style="gap:14px;flex-wrap:wrap"><label class="chkl small"><input type="checkbox" name="imp"> 重要（紅色標示）</label><label class="chkl small"><input type="checkbox" name="pin"> 置頂</label><span style="flex:1"></span><button type="button" class="sm" id="annCancel">取消</button><button class="sm pri" id="annSave">發布</button></div></form>
+        <ul class="annl" id="annList"></ul>
+        <button type="button" class="sm hide" id="annMore" style="margin-top:10px"></button></section>
       <div class="stats"><div class="card"><span class="num" id="sPlayers">0</span><span class="mut small">位球員</span></div><div class="card"><span class="num" id="sUp">0</span><span class="mut small">場即將到來的比賽</span></div><div class="card"><span class="num" id="sUpP">0</span><span class="mut small">次即將到來的練球</span></div><div class="card"><span class="num" id="sPlays">0</span><span class="mut small">套戰術</span></div><div class="card"><span class="num" id="sNotes">0</span><span class="mut small">篇筆記</span></div></div>
       <div class="grid2"><div id="nextBox"></div><div style="display:grid;gap:24px;align-content:start">
-        <section class="card rmd"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">提醒事項</h3><span class="mut small" id="rmCount"></span></div>
-          <form id="rmF" class="coach-only w rmform"><input name="text" required maxlength="1000" placeholder="例如：繳球衣費、集合時間" aria-label="提醒內容"><input type="date" name="due" aria-label="期限（可不填）" title="期限（可不填）"><button class="pri">新增</button></form>
-          <ul class="rmlist" id="rmList"></ul>
-          <button type="button" class="sm hide" id="rmDoneT" style="margin-top:8px"></button></section>
         <section class="card bday" id="bdayBox"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0" id="bdayT">本月壽星</h3><span class="mut small" id="bdayN"></span></div><ul class="bdl" id="bdayList"></ul></section>
         <div><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">最近比賽</h3><span id="recOv"></span></div><ul class="list" id="recent"></ul></div></div></div>
     </section>
@@ -567,12 +578,12 @@ function layout(){
 }
 
 function selectTeam(tid){
-  S.subs.forEach(u=>u());S.subs=[];S.tid=tid;S.rsvps=[];S.rsvpBy={};S.games=[];S.photos=[];S.links=[];S.linkBy={};S.playerUser={};S.linksLoaded=false;S.players=[];S.events=[];S.plays=[];S.notes=[];S.reminders=[];curPlay=null;
+  S.subs.forEach(u=>u());S.subs=[];S.tid=tid;S.rsvps=[];S.rsvpBy={};S.rsvpLoaded=false;AN.newSet=null;AN.more=false;AN.reads=null;S.games=[];S.photos=[];S.links=[];S.linkBy={};S.playerUser={};S.linksLoaded=false;S.players=[];S.events=[];S.plays=[];S.notes=[];S.reminders=[];curPlay=null;
   try{tid&&localStorage.setItem('bench.tid',tid)}catch(e){}
   if(!tid){S.team=null;RT.watch(null);layout();return}
   const base=teamRef(tid);RT.watch(tid);
   for(const [col,key] of [['players','players'],['events','events'],['plays','plays'],['notes','notes'],['reminders','reminders'],['rsvps','rsvps'],['links','links'],['games','games'],['photos','photos']]){
-    S.subs.push(base.collection(col).onSnapshot(s=>{if(S.tid!==tid)return;S[key]=s.docs.map(d=>({id:d.id,...d.data()}));if(key==='links'){S.linkBy={};S.playerUser={};S.linksLoaded=true;for(const l of S.links){S.linkBy[l.id]=l.player||'';if(l.player)S.playerUser[l.player]=l.id}}if(key==='rsvps'){S.rsvpBy={};for(const r of S.rsvps){(S.rsvpBy[r.event]=S.rsvpBy[r.event]||{})[r.user]=r.status}}renderAll()},e=>console.error(col,e)));
+    S.subs.push(base.collection(col).onSnapshot(s=>{if(S.tid!==tid)return;S[key]=s.docs.map(d=>({id:d.id,...d.data()}));if(key==='links'){S.linkBy={};S.playerUser={};S.linksLoaded=true;for(const l of S.links){S.linkBy[l.id]=l.player||'';if(l.player)S.playerUser[l.player]=l.id}}if(key==='rsvps'){S.rsvpLoaded=true;S.rsvpBy={};for(const r of S.rsvps){(S.rsvpBy[r.event]=S.rsvpBy[r.event]||{})[r.user]=r.status}}renderAll()},e=>console.error(col,e)));
   }
   applyTeam();resetBoard();
 }
@@ -831,28 +842,51 @@ syncNCat();
 /* ---------- reminders ---------- */
 function dueInfo(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return null;const n=Math.round((new Date(d+'T00:00')-new Date(new Date().toDateString()))/864e5);const [,m,dd]=d.split('-').map(Number);
   return {n,txt:n<0?`已過期 ${-n} 天`:n===0?'今天到期':n===1?'明天到期':`${m}/${dd} 前`,cls:n<0?'over':n<=1?'soon':''}}
+/* ---------- 公告（沿用 reminders 資料；已讀紀錄存在 rsvps，id = 公告id:使用者） ---------- */
+const AN={more:false,reads:null,newSet:null,marked:new Set()};
+const anTitle=r=>r.title!=null?r.title:(r.text||'');
+const anBody=r=>r.title!=null?(r.body||''):'';
+const anRead=(r,u)=>((S.rsvpBy||{})[r.id]||{})[u]==='read';
+const anList=()=>[...S.reminders].sort((a,b)=>(!!b.pin-!!a.pin)||(b.createdAt||0)-(a.createdAt||0));
+function anAgo(t){if(!t)return '';const d=(Date.now()-t)/1000;if(d<3600)return Math.max(1,Math.round(d/60))+' 分鐘前';if(d<86400)return Math.round(d/3600)+' 小時前';if(d<86400*7)return Math.round(d/86400)+' 天前';return new Date(t).toLocaleDateString('zh-TW')}
+function anShare(r){const b=anBody(r);return 'https://line.me/R/share?text='+encodeURIComponent(`【${(S.team&&/師範大學.*男籃/.test(S.team.name))?'師大男籃':(S.team?.name||'球隊')}公告】${anTitle(r)}${b?'\n'+b:''}\n\n${location.origin+location.pathname}`)}
+const LINEI='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.5C4 1.5.8 4.1.8 7.3c0 2.9 2.5 5.3 6 5.7.2 0 .6.2.6.4l-.1 1.5c0 .3.3.5.6.3 2.8-1.6 7.3-4.3 7.3-7.9C15.2 4.1 12 1.5 8 1.5z" fill="currentColor"/></svg>';
 function renderReminders(){
-  const all=[...S.reminders],open=all.filter(r=>!r.done),done=all.filter(r=>r.done);
-  const key=r=>(r.due||'9999')+String(r.createdAt||0).padStart(15,'0');
-  open.sort((a,b)=>key(a).localeCompare(key(b)));done.sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  const item=r=>{const di=dueInfo(r.due),can=S.coach&&!S.ro;return `<li class="rm${r.done?' done':''}">
-    <button type="button" class="chk" data-act="rm-toggle" data-id="${esc(r.id)}" aria-pressed="${!!r.done}" aria-label="${r.done?'標記為未完成':'標記為完成'}" ${can?'':'disabled'}><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="rmt"><span>${esc(r.text)}</span>${di&&!r.done?`<span class="due ${di.cls}">${di.txt}</span>`:''}</div>
-    ${can?`<div class="rmacts"><button type="button" class="sm" data-act="rm-edit" data-id="${esc(r.id)}">編輯</button><button type="button" class="sm danger rmdel" data-act="rm-del" data-id="${esc(r.id)}" aria-label="刪除提醒">刪除</button></div>`:''}</li>`};
-  const editItem=r=>`<li class="rm" style="grid-template-columns:minmax(0,1fr)"><form class="rmedit" data-id="${esc(r.id)}"><textarea name="text" required maxlength="1000" aria-label="提醒內容">${esc(r.text)}</textarea><div class="rmeb"><label class="small mut">期限（可不填）<input type="date" name="due" value="${esc(r.due||'')}"></label><div class="rmacts"><button type="button" class="sm" data-act="rm-cancel">取消</button><button class="sm pri">儲存</button></div></div></form></li>`;
-  const ed=$('#rmList .rmedit');const draft=ed&&ed.dataset.id===S.rmEdit?{t:ed.text.value,d:ed.due.value}:null;
-  const shown=S.showDone?[...open,...done]:open;
-  $('#rmList').innerHTML=shown.length?shown.map(r=>r.id===S.rmEdit&&S.coach&&!S.ro?editItem(r):item(r)).join(''):`<li class="mut small" style="padding:6px 0">${all.length?'目前的提醒都完成了。':'目前沒有提醒事項。'+(S.coach?'用上面的欄位新增，例如繳費、集合時間、要帶的裝備。':'')}</li>`;
-  {const f=$('#rmList .rmedit');if(f&&draft){f.text.value=draft.t;f.due.value=draft.d}}
-  $('#rmCount').textContent=open.length?`${open.length} 件待辦`:'';
-  const t=$('#rmDoneT');t.classList.toggle('hide',!done.length);t.textContent=S.showDone?'隱藏已完成':`顯示已完成（${done.length}）`;
+  const all=anList(),me=S.me,mem=(S.team&&S.team.memberIds)||[];
+  if(!AN.newSet&&S.rsvpLoaded)AN.newSet=new Set(all.filter(r=>r.title!=null&&!anRead(r,me)&&r.by!==me).map(r=>r.id));
+  const isNew=r=>!!AN.newSet&&AN.newSet.has(r.id);
+  const top=all.filter(r=>r.pin||isNew(r)),rest=all.filter(r=>!(r.pin||isNew(r)));
+  const firstN=Math.max(0,3-top.length),shown=AN.more?all:[...top,...rest.slice(0,firstN)],hidden=all.length-shown.length;
+  const item=r=>{const t=anTitle(r),b=anBody(r),can=S.coach&&!S.ro,others=mem.filter(u=>u!==r.by),rd=others.filter(u=>anRead(r,u));
+    return `<li class="an${r.imp?' imp':''}${r.pin?' pin':''}${isNew(r)?' new':''}"><div class="anh">${isNew(r)?'<span class="newb">新</span>':''}${r.pin?'<span class="pinb">置頂</span>':''}${r.imp?'<span class="impb">重要</span>':''}<b>${esc(t)}</b></div>
+      ${b?`<p>${linkify(b)}</p>`:''}
+      <div class="anf"><span class="mut small">${esc(nm(r.by))}${r.createdAt?' · '+anAgo(r.createdAt):''}${r.updatedAt&&r.createdAt&&r.updatedAt-r.createdAt>60000?' · 已編輯':''}</span><span style="flex:1"></span>
+        ${S.coach?`<button type="button" class="sm" data-act="an-reads" data-id="${esc(r.id)}" aria-expanded="${AN.reads===r.id}">已讀 ${rd.length}/${others.length}</button>`:''}
+        <a class="sm btnlink lineb" href="${esc(anShare(r))}" target="_blank" rel="noopener noreferrer">${LINEI} 分享到 LINE</a>
+        ${can?`<button type="button" class="sm" data-act="an-edit" data-id="${esc(r.id)}">編輯</button><button type="button" class="sm danger" data-act="an-del" data-id="${esc(r.id)}">刪除</button>`:''}</div>
+      ${S.coach&&AN.reads===r.id?`<div class="anr small"><div><b>已讀（${rd.length}）</b> ${rd.map(u=>esc(nm(u))).join('、')||'—'}</div><div><b>還沒讀（${others.length-rd.length}）</b> ${others.filter(u=>!rd.includes(u)).map(u=>esc(nm(u))).join('、')||'—'}</div></div>`:''}</li>`};
+  $('#annList').innerHTML=shown.length?shown.map(item).join(''):`<li class="mut small" style="padding:4px 0">目前沒有公告。${S.coach?'按右上角「＋ 發公告」發布，例如集合時間、繳費、比賽注意事項。':''}</li>`;
+  const extra=all.length-(top.length+rest.slice(0,firstN).length),mb=$('#annMore');mb.classList.toggle('hide',!extra);mb.textContent=AN.more?'收起較早的公告':`查看較早的公告（${extra}）`;
+  const nn=all.filter(isNew).length;const nb=$('#annNewN');nb.classList.toggle('hide',!nn);nb.textContent=nn?`${nn} 則新公告`:'';
+  const tab=$('#tabs a[href="#overview"]');if(tab)tab.classList.toggle('dot',nn>0&&!$('#v-overview').classList.contains('on'));
+  resolveNames([...all.map(r=>r.by),...mem].filter(Boolean));
+  anMark();
 }
-$('#rmF').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,text=f.text.value.trim();if(!text)return;
-  const ok=await run(()=>tref().collection('reminders').add({text,due:f.due.value||'',done:false,by:S.me,createdAt:Date.now()}),'提醒已新增');if(ok!==false)f.reset()});
-$('#rmList').addEventListener('submit',async e=>{const f=e.target.closest('.rmedit');if(!f)return;e.preventDefault();const text=f.text.value.trim();if(!text){f.text.focus();return}
-  const id=f.dataset.id;const ok=await run(()=>tref().collection('reminders').doc(id).update({text,due:f.due.value||''}),'提醒已更新');if(ok!==false){S.rmEdit=null;renderReminders()}});
-$('#rmList').addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.closest('.rmedit')){S.rmEdit=null;renderReminders()}});
-$('#rmDoneT').addEventListener('click',()=>{S.showDone=!S.showDone;renderReminders()});
+function anMark(){if(!AN.newSet||!S.me||S.ro||document.hidden||!$('#v-overview').classList.contains('on'))return;
+  const todo=[...AN.newSet].filter(id=>!AN.marked.has(id)&&S.reminders.some(r=>r.id===id)&&!anRead({id},S.me));
+  todo.forEach(id=>{AN.marked.add(id);tref().collection('rsvps').doc(id+':'+S.me).set({event:id,user:S.me,status:'read'}).catch(()=>AN.marked.delete(id))})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.team)anMark()});
+addEventListener('hashchange',()=>{if(S.team)setTimeout(renderReminders,0)});
+function anOpen(r){const f=$('#annF');f.classList.remove('hide');f.id.value=r?r.id:'';f.title.value=r?anTitle(r):'';f.body.value=r?anBody(r):'';f.imp.checked=!!(r&&r.imp);f.pin.checked=!!(r&&r.pin);$('#annSave').textContent=r?'儲存':'發布';$('#annAdd').classList.add('hide');f.title.focus()}
+function anClose(){const f=$('#annF');f.reset();f.id.value='';f.classList.add('hide');$('#annAdd').classList.remove('hide')}
+$('#annAdd').addEventListener('click',()=>anOpen(null));
+$('#annCancel').addEventListener('click',anClose);
+$('#annF').addEventListener('keydown',e=>{if(e.key==='Escape')anClose()});
+$('#annF').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,title=f.title.value.trim();if(!title){f.title.focus();return}
+  const d={title,body:f.body.value.trim(),imp:f.imp.checked,pin:f.pin.checked,updatedAt:Date.now()},id=f.id.value,col=tref().collection('reminders');
+  const ok=await run(()=>id?col.doc(id).update({...d,text:null,due:null,done:null}):col.add({...d,by:S.me,createdAt:Date.now()}),id?'公告已更新':'公告已發布，可以按「分享到 LINE」通知大家');if(ok!==false)anClose()});
+$('#annMore').addEventListener('click',()=>{AN.more=!AN.more;renderReminders()});
+
 
 /* ---------- 比賽紀錄 ---------- */
 const GF=[['m2','2分中'],['a2','2分投'],['m3','3分中'],['a3','3分投'],['mf','罰球中'],['af','罰球投'],['or','進攻板'],['dr','防守板'],['as','助攻'],['st','抄截'],['bk','阻攻'],['to','失誤'],['pf','犯規']];
@@ -1128,10 +1162,6 @@ $('#pDel').addEventListener('click',async e=>{const f=$('#pF'),id=f.id.value;if(
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const {act,id,v}=b.dataset;
   if(act==='rsvp'){const cur=(S.rsvpBy[id]||{})[S.me];const ref=tref().collection('rsvps').doc(id+':'+S.me);await run(()=>cur===v?ref.delete():ref.set({event:id,user:S.me,status:v}));return}
-  if(act==='rm-toggle'){const r=S.reminders.find(x=>x.id===id);if(!r||!S.coach)return;await run(()=>tref().collection('reminders').doc(id).update({done:!r.done,doneAt:r.done?0:Date.now()}),r.done?'已改回待辦':'已完成');return}
-  if(act==='rm-edit'){S.rmEdit=id;renderReminders();const t=$('#rmList .rmedit textarea');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}return}
-  if(act==='rm-cancel'){S.rmEdit=null;renderReminders();return}
-  if(act==='rm-del'){if(arm(b,'確定？'))await run(()=>tref().collection('reminders').doc(id).delete(),'提醒已刪除');return}
   if(act==='ics'){const ev=S.events.find(x=>x.id===id);if(ev)icsDownload([ev],(ev.date||'event')+' '+calTitle(ev).replace(/[\\/:*?"<>|]/g,''));return}
   if(act==='ics-all'){icsDownload(sortedEvents().filter(x=>x.date>=today()),((S.team&&S.team.name)||'球隊')+' 行程');return}
   if(act==='ph-alb'){PH.alb=v;renderPhotos();return}
@@ -1142,6 +1172,9 @@ document.addEventListener('click',async e=>{
   if(act==='ph-dl'){const p=PH.list[PH.i];if(p)phDownload(p);return}
   if(act==='ph-del'){const p=PH.list[PH.i];if(p&&arm(b,'確定刪除？'))await phDelete(p);return}
   if(act==='ph-zip'){phZip(v,b);return}
+  if(act==='an-reads'){AN.reads=AN.reads===id?null:id;renderReminders();return}
+  if(act==='an-edit'){const r=S.reminders.find(x=>x.id===id);if(r&&S.coach)anOpen(r);return}
+  if(act==='an-del'){if(S.coach&&arm(b,'確定刪除？'))await run(()=>tref().collection('reminders').doc(id).delete(),'公告已刪除');return}
   if(act==='rename'){openRename();return}
   if(act==='g-new'){openGForm(null);return}
   if(act==='g-open'){if(e.target.closest('a'))return;RS.open=RS.open===id?null:id;renderRecords();if(RS.open)$('#gDetail').scrollIntoView({behavior:'smooth',block:'start'});return}
