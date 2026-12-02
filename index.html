@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796232288">
+<meta name="bench-build" content="1796232669">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -255,6 +255,15 @@ body:not(.head) .head-only{display:none!important}
 @media (prefers-reduced-motion:reduce){.ntban,.ntbi{animation:none}}
 .flash{animation:flash 1.8s ease-out}@keyframes flash{0%,35%{box-shadow:0 0 0 3px var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--panel))}100%{box-shadow:0 0 0 0 transparent}}
 @media(max-width:600px){.ntp{top:56px;left:12px;right:12px;width:auto}}
+.smeta{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--mut)}.smeta.liked{color:#e0245e}
+.soc{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.socbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.likeb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--ink);min-height:34px;box-sizing:border-box}.likeb svg{color:var(--mut)}.likeb.on{color:#e0245e;border-color:#e0245e;background:color-mix(in srgb,#e0245e 8%,transparent)}.likeb.on svg{color:#e0245e}.likeb:focus-visible{outline:3px solid var(--acc)}
+.likeb.on svg{animation:pop .3s}@keyframes pop{50%{transform:scale(1.35)}}
+.ncl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.nc{padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.nch{display:flex;align-items:center;gap:8px}.nch b{font-size:13px}.nc p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.lnk{all:unset;cursor:pointer;font-size:12px;color:var(--mut);padding:2px 4px}.lnk:hover{color:var(--ink);text-decoration:underline}.lnk.danger{color:var(--no)}
+.ment{color:var(--acc);font-weight:600}.ment.me{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:4px;padding:0 3px}
+.ncf{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.ncwrap{position:relative;flex:1;min-width:0}.ncin{width:100%;min-height:40px;resize:none;font:inherit;font-size:16px;line-height:1.4;padding:8px 12px;border-radius:12px;box-sizing:border-box}
+.mpick{position:absolute;left:0;bottom:calc(100% + 4px);z-index:20;list-style:none;margin:0;padding:4px;min-width:180px;max-height:240px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}.mpick li{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15px}.mpick li.on,.mpick li:hover{background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -608,12 +617,12 @@ function layout(){
 }
 
 function selectTeam(tid){
-  S.subs.forEach(u=>u());S.subs=[];S.tid=tid;S.rsvps=[];S.rsvpBy={};S.rsvpLoaded=false;AN.newSet=null;AN.more=false;AN.reads=null;S.games=[];S.photos=[];S.links=[];S.linkBy={};S.playerUser={};S.linksLoaded=false;S.players=[];S.events=[];S.plays=[];S.notes=[];S.reminders=[];curPlay=null;
+  S.subs.forEach(u=>u());S.subs=[];S.tid=tid;S.rsvps=[];S.rsvpBy={};S.rsvpLoaded=false;AN.newSet=null;AN.more=false;AN.reads=null;S.games=[];S.photos=[];S.links=[];S.linkBy={};S.playerUser={};S.linksLoaded=false;S.players=[];S.events=[];S.plays=[];S.notes=[];S.comments=[];S.reminders=[];curPlay=null;
   try{tid&&localStorage.setItem('bench.tid',tid)}catch(e){}
   if(!tid){S.team=null;RT.watch(null);layout();return}
   const base=teamRef(tid);RT.watch(tid);
   for(const [col,key] of [['players','players'],['events','events'],['plays','plays'],['notes','notes'],['reminders','reminders'],['rsvps','rsvps'],['links','links'],['games','games'],['photos','photos']]){
-    S.subs.push(base.collection(col).onSnapshot(s=>{if(S.tid!==tid)return;S[key]=s.docs.map(d=>({id:d.id,...d.data()}));if(key==='links'){S.linkBy={};S.playerUser={};S.linksLoaded=true;for(const l of S.links){S.linkBy[l.id]=l.player||'';if(l.player)S.playerUser[l.player]=l.id}}if(key==='rsvps'){S.rsvpLoaded=true;S.rsvpBy={};for(const r of S.rsvps){(S.rsvpBy[r.event]=S.rsvpBy[r.event]||{})[r.user]=r.status}}renderAll()},e=>console.error(col,e)));
+    S.subs.push(base.collection(col).onSnapshot(s=>{if(S.tid!==tid)return;S[key]=s.docs.map(d=>({id:d.id,...d.data()}));if(key==='notes'){S.comments=S.notes.filter(n=>n.kind==='c');S.notes=S.notes.filter(n=>n.kind!=='c')}if(key==='links'){S.linkBy={};S.playerUser={};S.linksLoaded=true;for(const l of S.links){S.linkBy[l.id]=l.player||'';if(l.player)S.playerUser[l.player]=l.id}}if(key==='rsvps'){S.rsvpLoaded=true;S.rsvpBy={};for(const r of S.rsvps){(S.rsvpBy[r.event]=S.rsvpBy[r.event]||{})[r.user]=r.status}}renderAll()},e=>console.error(col,e)));
   }
   applyTeam();resetBoard();
 }
@@ -831,8 +840,8 @@ const nSave=()=>{try{localStorage.setItem('bench.nst',JSON.stringify({g:[...NST.
 function noteItem(n,q){const c=nCat(n),mine=n.by===S.me||S.coach,open=q||NST.n.has(n.id),nv=(n.videos||[]).filter(isUrl).length;
   return `<li class="ni${open?' open':''}${c==='提醒'?' rmd':''}"><button type="button" class="nrow" data-act="n-tog" data-id="${esc(n.id)}" aria-expanded="${open}">
     <span class="chev" aria-hidden="true">›</span><span class="nt">${n.pin&&S.nCat==='全部'?`<span class="tag nc-${NCATS.indexOf(c)}" style="font-size:11px">${esc(c)}</span>`:''}<b>${esc(n.title)}</b>${n.opp?`<span class="oppb">vs ${esc(n.opp)}</span>`:''}</span>
-    <span class="nmeta">${nv?`<span class="vcnt">${PLAYI.replace('22','12').replace('22','12')} ${nv}</span>`:''}<span class="mut small">${new Date(n.updatedAt||0).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})}</span></span></button>
-    ${open?`<div class="nbody">${n.body?`<p>${linkify(n.body)}</p>`:''}${vidTiles(n.videos)}<div class="mut small">${esc(nm(n.by))} · ${new Date(n.updatedAt||0).toLocaleDateString('zh-TW')}</div>${mine?`<div class="row w" style="margin-top:8px"><button class="sm" data-act="edit-n" data-id="${esc(n.id)}">編輯</button><button class="sm danger" data-act="del-n" data-id="${esc(n.id)}">刪除</button></div>`:''}</div>`:''}</li>`}
+    <span class="nmeta">${socialMeta(n)}${nv?`<span class="vcnt">${PLAYI.replace('22','12').replace('22','12')} ${nv}</span>`:''}<span class="mut small">${new Date(n.updatedAt||0).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})}</span></span></button>
+    ${open?`<div class="nbody">${n.body?`<p>${linkify(n.body)}</p>`:''}${vidTiles(n.videos)}<div class="mut small">${esc(nm(n.by))} · ${new Date(n.updatedAt||0).toLocaleDateString('zh-TW')}</div>${mine?`<div class="row w" style="margin-top:8px"><button class="sm" data-act="edit-n" data-id="${esc(n.id)}">編輯</button><button class="sm danger" data-act="del-n" data-id="${esc(n.id)}">刪除</button></div>`:''}${socialHTML(n)}</div>`:''}</li>`}
 /* ---------- YouTube 影片標題 ---------- */
 const VT=new Map((()=>{try{return Object.entries(JSON.parse(localStorage.getItem('bench.vt')||'{}'))}catch(e){return []}})()),VTP=new Map();
 const ytId=u=>{const i=vidInfo(u);return i.k==='yt'?i.id:''};
@@ -847,7 +856,45 @@ new MutationObserver(()=>{if(!vtHydrate.q){vtHydrate.q=1;requestAnimationFrame((
 function vidChip(u,i,n){const id=ytId(u),lab='比賽影片'+(n>1?' '+(i+1):'');
   return `<a class="vid" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span class="vtl"${id?` data-vt="${esc(id)}"`:''}>${esc(VT.get(id)||lab)}</span><span class="vsrc"> · ${esc(vidLabel(u))}</span></a>`}
 
+/* ---------- 知識庫：愛心、留言、@標記 ---------- */
+const NC={draft:{},pick:null};
+const HEART='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.5 0 5.4 3.5 4.1 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="currentColor"/></svg>';
+const BUBBLE='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const ncOf=id=>(S.comments||[]).filter(c=>c.note===id).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+const likesOf=id=>{const m=(S.rsvpBy||{})['like:'+id]||{},mem=S.team?.memberIds||[];return Object.keys(m).filter(u=>m[u]==='like'&&mem.includes(u))};
+const plainName=u=>nm(u).replace(/^#\d+\s*/,'');
+function ncMembers(){return (S.team?.memberIds||[]).map(u=>({u,n:plainName(u),full:nm(u)})).filter(x=>x.n)}
+function ncBody(c){let h=linkify(c.body||'');for(const u of c.mentions||[]){const n=esc(plainName(u));if(n)h=h.split('@'+n).join(`<span class="ment${u===S.me?' me':''}">@${n}</span>`)}return h}
+function socialMeta(n){const lk=likesOf(n.id).length,cm=ncOf(n.id).length;return `${lk?`<span class="smeta${likesOf(n.id).includes(S.me)?' liked':''}">${HEART} ${lk}</span>`:''}${cm?`<span class="smeta">${BUBBLE} ${cm}</span>`:''}`}
+function socialHTML(n){const lk=likesOf(n.id),mine=lk.includes(S.me),cs=ncOf(n.id);
+  return `<div class="soc"><div class="socbar"><button type="button" class="likeb${mine?' on':''}" data-act="n-like" data-id="${esc(n.id)}" aria-pressed="${mine}">${HEART} ${mine?'已按讚':'讚'}${lk.length?' '+lk.length:''}</button>${lk.length?`<span class="mut small likers">${lk.slice(0,6).map(u=>esc(plainName(u))).join('、')}${lk.length>6?` 等 ${lk.length} 人`:''}</span>`:''}</div>
+    <ul class="ncl">${cs.map(c=>`<li class="nc" data-cid="${esc(c.id)}"><div class="nch"><b>${esc(nm(c.by))}</b><span class="mut small">${anAgo(c.createdAt)}</span><span style="flex:1"></span><button type="button" class="lnk" data-act="nc-reply" data-id="${esc(n.id)}" data-v="${esc(c.by)}">回覆</button>${c.by===S.me||S.coach?`<button type="button" class="lnk danger" data-act="nc-del" data-id="${esc(c.id)}">刪除</button>`:''}</div><p>${ncBody(c)}</p></li>`).join('')}</ul>
+    ${S.ro?'':`<form class="ncf" data-id="${esc(n.id)}"><div class="ncwrap"><textarea class="ncin" name="body" rows="1" maxlength="1000" placeholder="留言討論…輸入 @ 可以標記隊友" aria-label="留言">${esc(NC.draft[n.id]||'')}</textarea><ul class="mpick hide" role="listbox"></ul></div><button class="sm pri">送出</button></form>`}</div>`}
+function ncPick(ta){const box=ta.parentElement.querySelector('.mpick'),pos=ta.selectionStart,before=ta.value.slice(0,pos),m=before.match(/(?:^|\s)@([^\s@]{0,12})$/);
+  if(!m){box.classList.add('hide');NC.pick=null;return}const q=m[1].toLowerCase();
+  const list=ncMembers().filter(x=>x.u!==S.me&&(x.n.toLowerCase().includes(q)||x.full.toLowerCase().includes(q))).slice(0,8);
+  if(!list.length){box.classList.add('hide');NC.pick=null;return}
+  NC.pick={ta,start:pos-m[1].length-1,end:pos,i:0,list};
+  box.innerHTML=list.map((x,i)=>`<li role="option" data-u="${esc(x.u)}" class="${i===0?'on':''}">${esc(x.full)}</li>`).join('');box.classList.remove('hide')}
+function ncInsert(u){const p=NC.pick;if(!p)return;const ta=p.ta,name=plainName(u);ta.value=ta.value.slice(0,p.start)+'@'+name+' '+ta.value.slice(p.end);const c=p.start+name.length+2;ta.focus();ta.setSelectionRange(c,c);
+  NC.draft[ta.form.dataset.id]=ta.value;ta.parentElement.querySelector('.mpick').classList.add('hide');NC.pick=null}
+function ncGrow(ta){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,200)+'px'}
+$('#nList').addEventListener('input',e=>{const ta=e.target.closest('.ncin');if(!ta)return;NC.draft[ta.form.dataset.id]=ta.value;ncGrow(ta);ncPick(ta)});
+$('#nList').addEventListener('keydown',e=>{const ta=e.target.closest('.ncin');if(!ta||!NC.pick||NC.pick.ta!==ta)return;const box=ta.parentElement.querySelector('.mpick'),k=e.key;
+  if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();NC.pick.i=(NC.pick.i+(k==='ArrowDown'?1:-1)+NC.pick.list.length)%NC.pick.list.length;[...box.children].forEach((li,i)=>li.classList.toggle('on',i===NC.pick.i))}
+  else if(k==='Enter'||k==='Tab'){e.preventDefault();ncInsert(NC.pick.list[NC.pick.i].u)}else if(k==='Escape'){box.classList.add('hide');NC.pick=null}});
+$('#nList').addEventListener('mousedown',e=>{const li=e.target.closest('.mpick li');if(li){e.preventDefault();ncInsert(li.dataset.u)}});
+$('#nList').addEventListener('submit',async e=>{const f=e.target.closest('.ncf');if(!f)return;e.preventDefault();const body=f.body.value.trim(),nid=f.dataset.id;if(!body){f.body.focus();return}
+  const mentions=ncMembers().filter(x=>x.u!==S.me&&body.includes('@'+x.n)).map(x=>x.u);
+  const btn=f.querySelector('button.pri');btn.disabled=true;
+  const ok=await run(()=>tref().collection('notes').add({kind:'c',note:nid,body,mentions,by:S.me,createdAt:Date.now()}),mentions.length?`已留言，並通知 ${mentions.map(plainName).join('、')}`:'已留言');
+  btn.disabled=false;if(ok!==false){NC.draft[nid]='';renderNotes()}});
+async function ncLike(id){const k='like:'+id,on=((S.rsvpBy||{})[k]||{})[S.me]==='like',ref=tref().collection('rsvps').doc(k+':'+S.me);
+  await run(()=>on?ref.delete():ref.set({event:k,user:S.me,status:'like'}))}
+function ncMarkRead(nid){for(const c of ncOf(nid))if(c.by!==S.me)ntMarkRead(c.id)}
+
 function renderNotes(){
+  const ae=document.activeElement,keep=ae&&ae.classList&&ae.classList.contains('ncin')?{id:ae.form.dataset.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
   const cnt={};S.notes.forEach(n=>{const c=nCat(n);cnt[c]=(cnt[c]||0)+1});
   const cats=['全部',...NCATS.filter(c=>cnt[c])];if(!cats.includes(S.nCat))S.nCat='全部';
   $('#nChips').innerHTML=cats.map(c=>`<button class="sm" data-act="ncat" data-v="${esc(c)}" aria-pressed="${c===S.nCat}">${esc(c)} <span class="mut">${c==='全部'?S.notes.length:cnt[c]}</span></button>`).join('');
@@ -862,7 +909,8 @@ function renderNotes(){
     :`<p class="mut">${q||S.nCat!=='全部'?'找不到符合的內容。':'還沒有內容。情蒐影片、比賽剪輯、給大家的提醒、戰術說明都可以放在這裡，全隊都看得到。'}</p>`;
   const opps=[...new Set([...S.games.map(g=>g.opp),...S.events.filter(e=>e.type==='match').map(e=>e.opp),...S.notes.map(n=>n.opp)].filter(Boolean))];
   $('#nOppList').innerHTML=opps.map(o=>`<option value="${esc(o)}">`).join('');
-  resolveNames(S.notes.map(n=>n.by).filter(Boolean));
+  resolveNames([...S.notes.map(n=>n.by),...(S.comments||[]).map(c=>c.by),...(S.team?.memberIds||[])].filter(Boolean));
+  $$('#nList .ncin').forEach(ncGrow);if(keep){const ta=$$('#nList .ncf').find(f=>f.dataset.id===keep.id)?.body;if(ta){ta.focus();try{ta.setSelectionRange(keep.s,keep.e)}catch(e){}}}
 }
 function syncNCat(){const f=$('#nF'),c=f.cat.value;f.classList.toggle('isvid',NVID.has(c));f.vids.placeholder=NVID.has(c)?'https://youtu.be/…\nhttps://drive.google.com/file/d/…':'（選填）';f.body.placeholder=c==='提醒'?'例如：比賽前一天早點睡、記得帶白色和紅色兩套球衣':c==='情蒐影片'?'例如：對方 #23 慣用左手切入，喜歡打 1-3-1 區域':''}
 $('#nF').cat.addEventListener('change',syncNCat);
@@ -1152,16 +1200,18 @@ function evWhen(e){const d=new Date(e.date+'T00:00');return `${d.getMonth()+1}/$
 function ntItems(){if(!S.team||!S.me||!S.rsvpLoaded)return [];const t=today(),lim=new Date(Date.now()+14*864e5).toISOString().slice(0,10),out=[];
   for(const e of sortedEvents())if(e.date>=t&&e.date<=lim&&!((S.rsvpBy[e.id]||{})[S.me]))out.push({k:'ev',id:e.id,cls:e.type==='match'?'match':'practice',title:evPlain(e)+'：還沒回覆出缺席',sub:evWhen(e),at:0});
   for(const r of S.reminders)if(r.title!=null&&r.by!==S.me&&!ntRead(r.id))out.push({k:'an',id:r.id,cls:r.imp?'imp':'an',title:'新公告：'+r.title,sub:nm(r.by)+(r.createdAt?' · '+anAgo(r.createdAt):''),at:r.createdAt||0});
+  for(const c of (S.comments||[])){if(c.by===S.me||ntRead(c.id)||!c.createdAt||Date.now()-c.createdAt>30*864e5)continue;const n=S.notes.find(x=>x.id===c.note);if(!n)continue;const m=(c.mentions||[]).includes(S.me);if(!m&&n.by!==S.me)continue;
+    out.push({k:'c',id:c.id,cls:'note',title:`${plainName(c.by)} ${m?'在「'+n.title+'」提到你':'在你的「'+n.title+'」留言'}`,sub:(c.body||'').slice(0,40),at:c.createdAt})}
   for(const n of S.notes)if(n.createdAt&&n.by!==S.me&&Date.now()-n.createdAt<30*864e5&&!ntRead(n.id))out.push({k:'n',id:n.id,cls:'note',title:`知識庫新增${nCat(n)}：${n.title}`,sub:nm(n.by)+' · '+anAgo(n.createdAt),at:n.createdAt});
   const ev=out.filter(x=>x.k==='ev');if(ev.length>3){const rest=ev.slice(3);out.splice(out.indexOf(rest[0]),rest.length,{k:'evmore',id:'',cls:'practice',title:`還有 ${rest.length} 個行程沒回覆出缺席`,sub:rest.map(x=>x.sub.split(' ')[0]).join('、'),n:rest.length})}
   return out}
 function ntMarkRead(id){if(!id||!S.me||S.ro||ntRead(id))return;tref().collection('rsvps').doc(id+':'+S.me).set({event:id,user:S.me,status:'read'}).catch(()=>{})}
 function renderNotif(){const items=ntItems(),n=items.reduce((a,x)=>a+(x.n||1),0),b=$('#bellN');if(!b)return;
   b.textContent=n>9?'9+':n;b.classList.toggle('hide',!n);$('#bell').setAttribute('aria-label',n?`通知（${n} 則未處理）`:'通知');
-  const evN=items.reduce((a,x)=>a+(x.k==='ev'?1:x.k==='evmore'?x.n:0),0),anN=items.filter(x=>x.k==='an').length,noN=items.filter(x=>x.k==='n').length;
+  const noN0=0,evN=items.reduce((a,x)=>a+(x.k==='ev'?1:x.k==='evmore'?x.n:0),0),anN=items.filter(x=>x.k==='an').length,noN=items.filter(x=>x.k==='n').length;
   const ban=$('#ntBanner');ban.classList.toggle('hide',!n);
   ban.querySelector('.ntbt').innerHTML=n?`你有 <b>${n}</b> 件事還沒處理`:'';
-  ban.querySelector('.ntbs').textContent=[evN&&`${evN} 個行程還沒回覆出缺席`,anN&&`${anN} 則新公告`,noN&&`${noN} 則知識庫新內容`].filter(Boolean).join('、');
+  ban.querySelector('.ntbs').textContent=[evN&&`${evN} 個行程還沒回覆出缺席`,anN&&`${anN} 則新公告`,noN&&`${noN} 則知識庫新內容`,items.some(x=>x.k==='c')&&`${items.filter(x=>x.k==='c').length} 則留言提到你`].filter(Boolean).join('、');
   const on=v=>$('#v-'+v)?.classList.contains('on');
   $('#tabs a[href="#schedule"]')?.classList.toggle('dot',evN>0&&!on('schedule'));$('#tabs a[href="#notes"]')?.classList.toggle('dot',noN>0&&!on('notes'));
   const L=$('#ntList');
@@ -1173,12 +1223,14 @@ function renderNotif(){const items=ntItems(),n=items.reduce((a,x)=>a+(x.n||1),0)
   if(NT.fl&&Date.now()<NT.fl.until){const el=ntFind(NT.fl.k,NT.fl.id);if(el&&!el.classList.contains('flash'))el.classList.add('flash')}
 }
 function ntToggle(v){NT.open=v==null?!NT.open:v;$('#ntPanel').classList.toggle('hide',!NT.open);$('#bell').setAttribute('aria-expanded',NT.open);if(NT.open)renderNotif()}
-function ntFind(k,id){return k==='ev'?$$('#evList li.ev').find(x=>x.dataset.eid===id):k==='an'?$('#annBox'):k==='n'?$$('#nList .nrow').find(x=>x.dataset.id===id)?.closest('.ni'):null}
+function ntFind(k,id){return k==='ev'?$$('#evList li.ev').find(x=>x.dataset.eid===id):k==='an'?$('#annBox'):k==='n'?$$('#nList .nrow').find(x=>x.dataset.id===id)?.closest('.ni'):k==='c'?$$('#nList .nc').find(x=>x.dataset.cid===id):null}
 function ntFlash(el,k,id){NT.fl={k,id,until:Date.now()+1800};if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
 function ntGo(k,id){ntToggle(false);
   if(k==='evmore'){S.evF='up';$$('#evFilter [data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='up'));location.hash='schedule';setTimeout(()=>{renderEvents();scrollTo({top:0,behavior:'smooth'})},80);return}
   if(k==='ev'){S.evF='up';$$('#evFilter [data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='up'));location.hash='schedule';setTimeout(()=>{renderEvents();ntFlash(ntFind('ev',id),'ev',id)},80)}
   else if(k==='an'){location.hash='overview';setTimeout(()=>ntFlash(ntFind('an'),'an'),80)}
+  else if(k==='c'){const c=(S.comments||[]).find(x=>x.id===id),n=c&&S.notes.find(x=>x.id===c.note);if(!n)return;ntMarkRead(id);ntMarkRead(n.id);NST.g.add(n.pin?'置頂':nCat(n));NST.n.add(n.id);nSave();$('#nSearch').value='';S.nCat='全部';location.hash='notes';
+    setTimeout(()=>{renderNotes();ntFlash(ntFind('c',id),'c',id)},80)}
   else if(k==='n'){const n=S.notes.find(x=>x.id===id);if(!n)return;ntMarkRead(id);NST.g.add(n.pin?'置頂':nCat(n));NST.n.add(id);nSave();$('#nSearch').value='';S.nCat='全部';location.hash='notes';
     setTimeout(()=>{renderNotes();ntFlash(ntFind('n',id),'n',id)},80)}}
 $('#bell').addEventListener('click',e=>{e.stopPropagation();ntToggle()});
@@ -1291,7 +1343,10 @@ document.addEventListener('click',async e=>{
   if(act==='del-ev'){if(arm(b))await run(()=>tref().collection('events').doc(id).delete(),'行程已刪除');return}
   if(act==='edit-p'){const self=!S.coach&&(S.linkBy||{})[S.me]===id;if((!S.coach&&!self)||S.ro)return;const p=S.players.find(x=>x.id===id),f=$('#pF');if(!p)return;f.classList.toggle('self',self);f.name.readOnly=self;document.body.classList.toggle('pself',self);if(p.pos&&![...f.pos.options].some(o=>o.value===p.pos))f.pos.add(new Option(p.pos,p.pos));for(const k of ['kind','name','num','pos','st','ht','wt','bd','tel'])f[k].value=p[k]??'';f.cap.checked=!p.kind&&!!p.cap;setTimeout(()=>f.name.focus({preventScroll:true}),400);f.id.value=id;$('#pFT').textContent=self?'編輯我的資料':p.kind?'編輯'+p.kind:'編輯球員';syncKind();resetPh(p);f.querySelector('.cancel').classList.remove('hide');show('#pDel',true);f.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(act==='del-p'){if(arm(b))await run(()=>tref().collection('players').doc(id).delete(),'已從名單移除');return}
-  if(act==='n-tog'){if(NST.n.has(id))NST.n.delete(id);else{NST.n.add(id);ntMarkRead(id)}renderNotes();return}
+  if(act==='n-tog'){if(NST.n.has(id))NST.n.delete(id);else{NST.n.add(id);ntMarkRead(id);ncMarkRead(id)}renderNotes();return}
+  if(act==='n-like'){ncLike(id);return}
+  if(act==='nc-del'){if(arm(b,'確定？'))await run(()=>tref().collection('notes').doc(id).delete(),'留言已刪除');return}
+  if(act==='nc-reply'){const f=$$('#nList .ncf').find(x=>x.dataset.id===id);if(f){const n0=plainName(v),ta=f.body;if(v!==S.me&&n0&&!ta.value.includes('@'+n0))ta.value=('@'+n0+' '+ta.value).trimStart();NC.draft[id]=ta.value;ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ncGrow(ta)}return}
   if(act==='nt-go'){ntGo(v,id);return}
   if(act==='n-grp'){NST.g.has(v)?NST.g.delete(v):NST.g.add(v);nSave();renderNotes();return}
   if(act==='n-all'){if(v==='1')['置頂',...NCATS].forEach(c=>NST.g.add(c));else{NST.g.clear();NST.n.clear()}nSave();renderNotes();return}
