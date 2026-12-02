@@ -6,6 +6,14 @@
 <title>BENCH 球隊管理</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="師大男籃">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f2f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#120a0c" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -211,6 +219,8 @@ body.lbopen{overflow:hidden}
 body:not(.head) .head-only{display:none!important}
 .capb{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .chkl{display:flex!important;align-items:center;gap:8px;flex-direction:row!important}.chkl input{width:20px;height:20px;min-height:20px}
+.a2hs{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.a2hs img{border-radius:10px;flex:none}.a2hs>div{flex:1;min-width:0;display:grid}.a2x{all:unset;cursor:pointer;color:var(--mut);padding:6px 8px;font-size:16px}
+.a2m{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.5);display:grid;place-items:end center;padding:12px}.a2c{width:min(460px,100%);margin-bottom:max(12px,env(safe-area-inset-bottom))}.a2c ol{padding-left:20px;line-height:1.9;margin:8px 0}.a2c svg{vertical-align:-3px}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -263,6 +273,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <nav class="tabs" id="tabs"><a href="#overview">總覽</a><a href="#schedule">行程</a><a href="#records">比賽紀錄</a><a href="#photos">比賽照片</a><a href="#roster">名單</a><a href="#tactics">戰術板</a><a href="#notes">知識庫</a></nav>
   </div></div>
   <main class="wrap">
+    <div class="a2hs hide" id="a2hs"><img src="assets/apple-touch-icon.png" alt="" width="40" height="40"><div><b>把網站加到主畫面</b><span class="mut small">像 App 一樣從桌面打開，全螢幕使用</span></div><button type="button" class="sm pri" id="a2hsGo">怎麼加</button><button type="button" class="a2x" id="a2hsX" aria-label="不要再提示">✕</button></div>
+    <div class="a2m hide" id="a2m" role="dialog" aria-modal="true" aria-labelledby="a2mT"><div class="card a2c"><h3 id="a2mT">加到主畫面</h3><ol id="a2mSteps"></ol><p class="mut small" id="a2mNote"></p><div class="row" style="justify-content:flex-end"><button type="button" class="sm" id="a2mClose">知道了</button></div></div></div>
     <section class="view" id="v-overview">
       <div id="linkBox" class="card linkbox hide"><div><h3 style="margin:0 0 4px">你是名單上的哪一位？</h3><p class="mut small" style="margin:0">球員選自己的背號和名字；教練、球隊經理在選單最上面。選好之後，出缺席和成員名單會顯示名單上的名字。</p></div>
         <div class="row"><select id="linkSel" aria-label="選擇你在名單上的名字" style="width:auto;min-width:180px"></select><button type="button" class="pri" id="linkOk">確認</button><button type="button" class="sm" id="linkSkip">我不在名單上</button></div></div>
@@ -1026,6 +1038,24 @@ document.addEventListener('keydown',e=>{if(PH.i<0)return;if(e.key==='Escape')phC
  st.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)phStep(dx<0?1:-1)});
  $('#phLb').addEventListener('click',e=>{if(e.target.id==='phLb'||e.target.classList.contains('lbstage'))phClose()})}
 
+/* ---------- 加入主畫面 ---------- */
+{const ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),inapp=/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let dp=null;
+ const off=()=>{try{return localStorage.getItem('bench.a2hs')==='off'}catch(e){return false}};
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;sh()});
+ function sh(){$('#a2hs').classList.toggle('hide',standalone||off()||!(ios||and))}sh();
+ const SHARE='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 2v11M6 6l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 9H4v9h12V9h-1" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
+ $('#a2hsGo').addEventListener('click',async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==='accepted')$('#a2hs').classList.add('hide');return}
+   const st=$('#a2mSteps'),nt=$('#a2mNote');
+   if(inapp){st.innerHTML='<li>先按右上角的「⋯」或選單</li><li>選「用預設瀏覽器開啟」（iPhone 是 Safari、Android 是 Chrome）</li><li>在瀏覽器打開後，再按一次這個提示照著做</li>';nt.textContent='LINE、Facebook 裡面開的網頁不能加到主畫面。'}
+   else if(ios){st.innerHTML=`<li>按畫面下方（iPad 在右上方）的「分享」按鈕 ${SHARE}</li><li>往下滑，選「加入主畫面」</li><li>按右上角「加入」</li>`;nt.textContent='之後從桌面的「師大男籃」圖示打開就好。第一次打開要再用 Google 登入一次。'}
+   else{st.innerHTML='<li>按 Chrome 右上角的「⋮」</li><li>選「安裝應用程式」或「加到主畫面」</li><li>按「安裝」</li>';nt.textContent='之後從桌面的「師大男籃」圖示打開就好。'}
+   $('#a2m').classList.remove('hide')});
+ $('#a2mClose').addEventListener('click',()=>$('#a2m').classList.add('hide'));
+ $('#a2m').addEventListener('click',e=>{if(e.target.id==='a2m')$('#a2m').classList.add('hide')});
+ $('#a2hsX').addEventListener('click',()=>{try{localStorage.setItem('bench.a2hs','off')}catch(e){}$('#a2hs').classList.add('hide');toast('之後想加，可以用瀏覽器的「分享」→「加入主畫面」')});
+}
 /* ---------- views ---------- */
 const VIEWS=['overview','schedule','records','photos','roster','tactics','notes'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v))}
