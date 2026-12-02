@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="bench-build" content="1796228823">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -229,6 +230,8 @@ body:not(.head) .head-only{display:none!important}
 .anf{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}.lineb{color:#06c755;border-color:#06c755}.lineb svg{margin-right:4px}
 .anr{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 5%,transparent);display:grid;gap:6px;line-height:1.6}
 #tabs a.dot::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a3c;margin-left:5px;vertical-align:2px}
+.ptr{position:fixed;left:0;right:0;top:0;z-index:150;display:grid;place-items:center;height:0;overflow:hidden;color:var(--mut);font-size:13px;transition:height .15s}.ptr.on{height:44px}.ptr.go span::before{content:'↻ ';}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:190;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px;white-space:nowrap}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -246,7 +249,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="logo">BENCH<b>.</b> 球隊管理</div>
   <div class="sp"></div>
   <select id="teamSel" aria-label="切換球隊" class="hide" style="width:auto;max-width:260px"></select>
-  <span class="me" id="meName"></span><button type="button" class="sm hide" id="signOut">登出</button>
+  <span class="me" id="meName"></span><button type="button" class="sm hide" id="reloadBtn" aria-label="重新整理" title="重新整理">↻ 重新整理</button><button type="button" class="sm hide" id="signOut">登出</button>
 </div>
 
 <section id="login" class="wrap gate hide" style="text-align:center;justify-items:center">
@@ -280,6 +283,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       </div>
     <nav class="tabs" id="tabs"><a href="#overview">總覽</a><a href="#schedule">行程</a><a href="#records">比賽紀錄</a><a href="#photos">比賽照片</a><a href="#roster">名單</a><a href="#tactics">戰術板</a><a href="#notes">知識庫</a></nav>
   </div></div>
+  <div class="ptr" id="ptr" aria-hidden="true"><span>↓ 放開重新整理</span></div>
+  <div class="upd hide" id="upd" role="status"><span>網站有新版本</span><button type="button" class="sm pri" id="updGo">更新</button></div>
   <main class="wrap">
     <div class="a2hs hide" id="a2hs"><img src="assets/apple-touch-icon.png" alt="" width="40" height="40"><div><b>把網站加到主畫面</b><span class="mut small">像 App 一樣從桌面打開，全螢幕使用</span></div><button type="button" class="sm pri" id="a2hsGo">怎麼加</button><button type="button" class="a2x" id="a2hsX" aria-label="不要再提示">✕</button></div>
     <div class="a2m hide" id="a2m" role="dialog" aria-modal="true" aria-labelledby="a2mT"><div class="card a2c"><h3 id="a2mT">加到主畫面</h3><ol id="a2mSteps"></ol><p class="mut small" id="a2mNote"></p><div class="row" style="justify-content:flex-end"><button type="button" class="sm" id="a2mClose">知道了</button></div></div></div>
@@ -1072,6 +1077,20 @@ document.addEventListener('keydown',e=>{if(PH.i<0)return;if(e.key==='Escape')phC
  st.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)phStep(dx<0?1:-1)});
  $('#phLb').addEventListener('click',e=>{if(e.target.id==='phLb'||e.target.classList.contains('lbstage'))phClose()})}
 
+/* ---------- 主畫面模式：重新整理、下拉更新、新版本提示 ---------- */
+{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const reload=()=>{location.reload()};
+ if(sa){$('#reloadBtn').classList.remove('hide');document.documentElement.classList.add('standalone')}
+ $('#reloadBtn').addEventListener('click',reload);$('#updGo').addEventListener('click',reload);
+ if(sa){let y0=null,pull=0;const p=$('#ptr');
+   addEventListener('touchstart',e=>{y0=(scrollY<=0&&e.touches.length===1&&!document.body.classList.contains('lbopen')&&!e.target.closest('canvas,#board,.boardwrap,.lb,.a2m'))?e.touches[0].clientY:null;pull=0},{passive:true});
+   addEventListener('touchmove',e=>{if(y0==null)return;pull=e.touches[0].clientY-y0;if(scrollY>0){y0=null;p.classList.remove('on','go');return}p.classList.toggle('on',pull>30);p.classList.toggle('go',pull>90);p.querySelector('span').textContent=pull>90?'放開重新整理':'↓ 往下拉重新整理'},{passive:true});
+   addEventListener('touchend',()=>{if(y0!=null&&pull>90){p.querySelector('span').textContent='重新整理中…';reload();return}y0=null;p.classList.remove('on','go')})}
+ const cur=document.querySelector('meta[name=bench-build]')?.content;let last=0;
+ async function chk(){if(!cur||Date.now()-last<60000||location.protocol!=='https:')return;last=Date.now();
+   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/name="bench-build" content="(\d+)"/);if(m&&m[1]!==cur)$('#upd').classList.remove('hide')}catch(e){}}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,15*60e3);setTimeout(chk,5000);
+}
 /* ---------- 加入主畫面 ---------- */
 {const ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),inapp=/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let dp=null;
