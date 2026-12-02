@@ -368,7 +368,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
           <label class="full st-only">聯絡電話（選填，隊員都看得到）<input name="tel" maxlength="20" inputmode="tel" autocomplete="off"></label>
           <label class="full">生日<input name="bd" type="date" min="1940-01-01" max="2025-12-31"></label>
           <div class="row full"><button class="pri">儲存</button><button type="button" class="cancel hide">取消編輯</button><button type="button" class="danger hide" id="pDel">刪除</button></div></form>
-        <div class="card"><h3>邀請隊友</h3><p class="mut small" style="margin:0 0 6px">把這個網站的連結和邀請碼一起傳給隊友。對方用 Google 登入、輸入邀請碼後，會出現在下面的「申請加入」，你按「同意」就完成了。</p>
+        <div class="card coach-only"><h3>邀請隊友</h3><p class="mut small" style="margin:0 0 6px">把這個網站的連結和邀請碼一起傳給隊友。對方用 Google 登入、輸入邀請碼後，會出現在下面的「申請加入」，你按「同意」就完成了。只有教練和隊長看得到這組邀請碼。</p>
           <div class="row"><span class="code" id="code"></span><button class="sm" id="copyCode">複製</button><button class="sm coach-only w" id="newCode">換一組</button></div></div>
         <div class="card"><h3>成員與權限</h3>
           <form id="renameF" class="rename hide"><label class="small mut" for="renameIn">你在球隊裡顯示的名字</label><div class="row"><input id="renameIn" maxlength="20" required style="flex:1;min-width:140px"><button class="pri sm">儲存</button><button type="button" class="sm" id="renameX">取消</button></div><p class="mut small" style="margin:0">只會改這個網站上的名字，不會動到你的 Google 帳號。</p></form>
@@ -485,12 +485,13 @@ const API={
 function teamsQuery(){return{onSnapshot(cb,err){let t=null,alive=true;
   const load=async()=>{const mine=await sb.from('team_members').select('team_id,status').eq('user_id',S.me);if(!alive)return;if(mine.error){err&&err(dbErr(mine.error));return}
     const ids=mine.data.filter(m=>m.status==='active').map(m=>m.team_id);let teams=[];
-    if(ids.length){const [ts,ms]=await Promise.all([sb.from('teams').select('*').in('id',ids),sb.from('team_members').select('team_id,user_id,role,status,joined_at').in('team_id',ids)]);
+    if(ids.length){const [ts,ms]=await Promise.all([sb.from('teams').select('id,name,sport,logo,practice_places,created_by,created_at').in('id',ids),sb.from('team_members').select('team_id,user_id,role,status,joined_at').in('team_id',ids)]);
       if(ts.error||ms.error){err&&err(dbErr(ts.error||ms.error));return}
       teams=ts.data.map(x=>{const mm=ms.data.filter(m=>m.team_id===x.id),act=mm.filter(m=>m.status==='active');
-        return{id:x.id,data:{name:x.name,sport:x.sport,code:x.code,logo:x.logo||'',practicePlaces:x.practice_places,createdAt:Date.parse(x.created_at)||0,createdBy:x.created_by,
+        return{id:x.id,data:{name:x.name,sport:x.sport,code:'',logo:x.logo||'',practicePlaces:x.practice_places,createdAt:Date.parse(x.created_at)||0,createdBy:x.created_by,
           memberIds:act.map(m=>m.user_id),roles:Object.fromEntries(act.map(m=>[m.user_id,m.role])),pending:mm.filter(m=>m.status==='pending').map(m=>m.user_id)}}})}
-    S.pendingTeams=await API.pending();renderPending();cb(snapOf(teams))};
+    await Promise.all(teams.filter(t=>['coach','captain'].includes(t.data.roles[S.me])).map(async t=>{try{const r=await sb.rpc('team_code',{t:t.id});if(!r.error&&typeof r.data==='string')t.data.code=r.data}catch(e){}}));
+    if(!alive)return;S.pendingTeams=await API.pending();renderPending();cb(snapOf(teams))};
   TEAMS_RELOAD=()=>{clearTimeout(t);t=setTimeout(load,150)};
   const ch=sb.channel('my-teams').on('postgres_changes',{event:'*',schema:'public',table:'team_members'},()=>TEAMS_RELOAD()).on('postgres_changes',{event:'*',schema:'public',table:'teams'},()=>TEAMS_RELOAD()).subscribe();
   load();return()=>{alive=false;sb.removeChannel(ch)}}}}
