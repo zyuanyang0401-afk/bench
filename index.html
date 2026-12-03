@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796233204">
+<meta name="bench-build" content="1796282986">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -267,6 +267,45 @@ body:not(.head) .head-only{display:none!important}
 .ment{color:var(--acc);font-weight:600}.ment.me{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:4px;padding:0 3px}
 .ncf{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.ncwrap{position:relative;flex:1;min-width:0}.ncin{width:100%;min-height:40px;resize:none;font:inherit;font-size:16px;line-height:1.4;padding:8px 12px;border-radius:12px;box-sizing:border-box}
 .mpick{position:absolute;left:0;bottom:calc(100% + 4px);z-index:20;list-style:none;margin:0;padding:4px;min-width:180px;max-height:240px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}.mpick li{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15px}.mpick li.on,.mpick li:hover{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.lnkp{all:unset;cursor:pointer;font-weight:700}.lnkp:hover{text-decoration:underline;color:var(--acc)}
+body.pcopen{overflow:hidden}
+.pcard{position:fixed;inset:0;z-index:220;background:rgba(0,0,0,.55);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pcin{max-width:600px;margin:4vh auto;background:#15171d;color:#eef0f4;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);min-height:60vh}
+@media(max-width:640px){.pcin{margin:0;border-radius:0;min-height:100%}}
+.pch{position:relative;padding:22px 22px 0;min-height:200px;background:linear-gradient(115deg,#b3202f 0%,#8e1624 55%,#6f0f1c 100%);overflow:hidden}
+.pch::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 60px,rgba(255,255,255,.04) 60px 120px);pointer-events:none}
+.pclab{position:relative;display:inline-block;background:#fff;color:#111;font:italic 800 13px "Barlow Condensed","Noto Sans TC",sans-serif;padding:3px 8px;border-radius:3px;letter-spacing:.02em}
+.pcx{position:absolute;top:16px;right:16px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#222;font-size:20px;line-height:1;padding:0;min-height:0}
+.pcname{position:relative;z-index:1;margin-top:12px;font:italic 900 clamp(38px,11vw,58px)/1.05 "Noto Sans TC",sans-serif;letter-spacing:.02em;max-width:62%;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.pcsub{position:relative;z-index:1;margin:8px 0 18px;font-size:16px;opacity:.95}.pcsub span{opacity:.6;margin:0 4px}
+.pcph{position:absolute;right:18px;bottom:0;width:min(38%,190px);height:170px;display:flex;align-items:flex-end;justify-content:center}
+.pcph img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:16px 16px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.25)}
+.pcnum{font:italic 900 130px/0.8 "Barlow Condensed",sans-serif;color:rgba(255,255,255,.16)}
+.pcstrip{display:grid;grid-template-columns:repeat(3,1fr);background:#5b1520}.pcstrip>div{display:grid;justify-items:center;padding:12px 6px;text-align:center}.pcstrip>div+div{border-left:1px solid rgba(255,255,255,.15)}
+.pcstrip b{font:italic 800 24px "Barlow Condensed",sans-serif}.pcstrip span{font-size:13px;opacity:.9}
+.pctabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #2a2d36;background:#15171d;position:sticky;top:0;z-index:3}
+.pctabs button{all:unset;cursor:pointer;text-align:center;padding:16px 4px 13px;font-size:17px;color:#8f95a3;border-bottom:3px solid transparent}.pctabs button[aria-selected=true]{color:#fff;font-weight:700;border-color:#ff5a6e}.pctabs button:focus-visible{outline:2px solid #ff5a6e;outline-offset:-2px}
+.pcbody{padding:16px 16px 28px}
+.pcfilt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.pcfilt select{width:auto;flex:1;min-width:0;background:#1f222b;color:#eef0f4;border-color:#2f333d}
+.pcseg{display:inline-flex;background:#1f222b;border-radius:10px;padding:3px}.pcseg button{all:unset;cursor:pointer;padding:7px 14px;border-radius:8px;font-size:14px;color:#aab}.pcseg button[aria-pressed=true]{background:#3a3f4c;color:#fff;font-weight:700}
+.pctiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pctiles>div{background:#1f222b;border-radius:12px;padding:12px 6px;display:grid;justify-items:center}.pctiles b{font:italic 800 24px "Barlow Condensed",sans-serif}.pctiles span{font-size:12px;color:#9aa0ad}
+.pch4{margin:22px 0 10px;font-size:15px;color:#cfd3db}
+.pcbars{display:flex;gap:8px;align-items:flex-end;height:150px;padding:0 2px}.pcbar{all:unset;cursor:pointer;flex:1;display:grid;grid-template-rows:1fr auto auto;height:100%;text-align:center;gap:2px}
+.pcbar i{align-self:end;display:block;background:linear-gradient(#ff5a6e,#b3202f);border-radius:8px 8px 3px 3px;position:relative;min-height:4px}.pcbar em{position:absolute;top:-20px;left:0;right:0;font:italic 800 15px "Barlow Condensed",sans-serif;color:#fff}.pcbar span{font-size:12px;color:#cfd3db}.pcbar small{font-size:11px;color:#8f95a3;white-space:nowrap;overflow:hidden}
+.pcinfo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0}.pcinfo>div{background:#1f222b;border-radius:12px;padding:10px 14px}.pcinfo dt{font-size:12px;color:#9aa0ad}.pcinfo dd{margin:2px 0 0;font-size:16px;font-weight:600}
+.pcedit{margin-top:18px;width:100%;min-height:52px;border-radius:999px;background:transparent;border:2px solid #8a6cff;color:#a995ff;font-size:17px;font-weight:700}
+.pcmut{color:#9aa0ad;margin:8px 0}
+.pclogw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
+.pcin table{background:transparent;border:0;border-radius:0;overflow:visible;width:auto}.pcin th,.pcin td{border:0;background:transparent}
+.pclog,.pcst{border-collapse:separate;border-spacing:4px 6px;font-size:15px;white-space:nowrap;min-width:100%}
+.pclog th,.pcst thead th{font-size:13px;color:#cfd3db;font-weight:700;padding:4px 6px;text-align:center}
+.pclog td{text-align:center;padding:0}.pclog tbody tr{cursor:pointer}
+.pclog .sd,.pclog .so{position:sticky;background:#15171d;z-index:1;text-align:left;padding:0 8px}.pclog .sd{left:0;min-width:74px}.pclog .sd b{display:inline-block;min-width:40px}.pclog .so{left:86px;color:#9aa0ad;font-size:14px;min-width:70px;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.pclog .c{display:block;min-width:48px;padding:10px 8px;border-radius:8px;background:#1f222b;color:#c7cbd4}.pclog .c.b{color:#fff;font-weight:700}
+.pclog .c.hi{background:#163a1f;color:#fff}.pclog .c.lo{background:#3a1418;color:#fff}.pclog .dash{display:block;min-width:48px;padding:10px 8px;border-radius:8px;background:#1b1d24;color:#5d6270}
+.wl{font-style:normal;font-size:11px;margin-left:4px;padding:1px 5px;border-radius:4px}.wl.W{background:#1f6b35;color:#fff}.wl.L{background:#6b1f28;color:#fff}.wl.D{background:#444;color:#fff}
+.pcleg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:#1f222b;font-size:13px}.pcleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}.pcleg .g{background:#3fbf5f}.pcleg .t{background:#9aa0ad}.pcleg .r{background:#e05265}
+.pcst{border-spacing:0}.pcst tbody th{color:#fff;position:sticky;left:0;background:#15171d;text-align:left;font:italic 800 16px "Barlow Condensed","Noto Sans TC",sans-serif;padding:14px 12px 14px 0;z-index:1}.pcst thead th{text-align:right}.pcst thead th:first-child{text-align:left}.pcst td{text-align:right;padding:14px 8px;color:#c7cbd4;border-top:1px solid #2a2d36}.pcst tbody th{border-top:1px solid #2a2d36}.pcst td.b{color:#fff;font-weight:700}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -321,6 +360,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="ptr" id="ptr" aria-hidden="true"><span>↓ 放開重新整理</span></div>
   <div class="upd hide" id="upd" role="status"><span>網站有新版本</span><button type="button" class="sm pri" id="updGo">更新</button></div>
   <div class="ntp hide" id="ntPanel" role="dialog" aria-label="通知"><div class="ntph"><b>通知</b><span style="flex:1"></span><button type="button" class="sm" id="ntAll">全部標為已讀</button><button type="button" class="sm" id="ntClose" aria-label="關閉">✕</button></div><ul class="ntl" id="ntList"></ul></div>
+  <div class="pcard hide" id="pcard" role="dialog" aria-modal="true" aria-label="球員資料"><div class="pcin"></div></div>
   <main class="wrap">
     <div class="a2hs hide" id="a2hs"><img src="assets/apple-touch-icon.png" alt="" width="40" height="40"><div><b>把網站加到主畫面</b><span class="mut small">像 App 一樣從桌面打開，全螢幕使用</span></div><button type="button" class="sm pri" id="a2hsGo">怎麼加</button><button type="button" class="a2x" id="a2hsX" aria-label="不要再提示">✕</button></div>
     <div class="a2m hide" id="a2m" role="dialog" aria-modal="true" aria-labelledby="a2mT"><div class="card a2c"><h3 id="a2mT">加到主畫面</h3><ol id="a2mSteps"></ol><p class="mut small" id="a2mNote"></p><div class="row" style="justify-content:flex-end"><button type="button" class="sm" id="a2mClose">知道了</button></div></div></div>
@@ -682,7 +722,7 @@ setInterval(tickCd,1000);
 /* ---------- render ---------- */
 function result(e){if(e.type!=='match'||e.us===''||e.us==null||e.them===''||e.them==null)return null;const a=+e.us,b=+e.them;return a>b?'W':a<b?'L':'D'}
 function sortedEvents(){return [...S.events].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))}
-function renderAll(){if(!S.team)return;renderHead();renderOverview();renderEvents();renderRoster();renderMembers();renderPlays();renderNotes();renderReminders();renderLinkBox();renderBday();renderRecords();renderPhotos();renderNotif();tickCd();hydrate()}
+function renderAll(){if(!S.team)return;renderHead();renderOverview();renderEvents();renderRoster();renderMembers();renderPlays();renderNotes();renderReminders();renderLinkBox();renderBday();renderRecords();renderPhotos();renderNotif();renderPCard();tickCd();hydrate()}
 
 function renderHead(){
   const t=S.team;$('#tName').textContent=t.name||'';
@@ -779,7 +819,7 @@ function renderStaff(){const ss=S.players.filter(p=>p.kind).sort(psort);
   $('#sList').innerHTML=ss.length?ss.map(p=>`<div class="scard prow${!S.coach&&(S.linkBy||{})[S.me]===p.id?' mine':''}" data-act="edit-p" data-id="${esc(p.id)}">${avHTML(p)}<div><span class="tag t-match">${esc(p.kind)}</span><div class="sname">${esc(p.name)}${(S.playerUser||{})[p.id]?'<span class="joined">已加入</span>':''}</div>${p.bd?`<div class="small nw">生日 ${bdHTML(p.bd)}</div>`:''}${p.tel?`<div class="mut small nw">${esc(p.tel)}</div>`:''}</div></div>`).join(''):`<p class="mut small">還沒有教練或工作人員。${S.coach?'在下方表單的「身分」選總教練、教練或球隊經理就能新增。':''}</p>`}
 function renderRoster(){renderStaff();
   const ps=[...S.players].filter(p=>!p.kind).sort((a,b)=>(parseInt(a.num)||999)-(parseInt(b.num)||999));
-  $('#pList').innerHTML=ps.length?ps.map(p=>`<tr class="prow${!S.coach&&(S.linkBy||{})[S.me]===p.id?' mine':''}" data-act="edit-p" data-id="${esc(p.id)}"><td class="n">${esc(p.num||'–')}</td><td><span class="pc">${avHTML(p)}<b>${esc(p.name)}</b>${!S.coach&&(S.linkBy||{})[S.me]===p.id?'<span class="minehint">點這裡編輯我的資料</span>':''}${p.cap?'<span class="capb">隊長</span>':''}${(S.playerUser||{})[p.id]?'<span class="joined" title="已用 Google 帳號加入">已加入</span>':''}</span></td><td>${p.pos?esc(p.pos):'<span class="mut">未設定</span>'}</td><td class="r nw">${p.ht?esc(p.ht)+' cm':'<span class="mut">–</span>'}</td><td class="r nw">${p.wt?esc(p.wt)+' kg':'<span class="mut">–</span>'}</td><td class="nw">${bdHTML(p.bd)}</td><td class="st-${esc(p.st)}">${esc(ST[p.st]||'正常')}</td></tr>`).join(''):`<tr><td colspan="7" class="mut empty">名單還是空的。${S.coach?'用「新增球員」表單加入第一位球員。':''}</td></tr>`;
+  $('#pList').innerHTML=ps.length?ps.map(p=>`<tr class="prow${!S.coach&&(S.linkBy||{})[S.me]===p.id?' mine':''}" data-act="p-card" data-id="${esc(p.id)}"><td class="n">${esc(p.num||'–')}</td><td><span class="pc">${avHTML(p)}<b>${esc(p.name)}</b>${!S.coach&&(S.linkBy||{})[S.me]===p.id?'<span class="minehint">我</span>':''}${p.cap?'<span class="capb">隊長</span>':''}${(S.playerUser||{})[p.id]?'<span class="joined" title="已用 Google 帳號加入">已加入</span>':''}</span></td><td>${p.pos?esc(p.pos):'<span class="mut">未設定</span>'}</td><td class="r nw">${p.ht?esc(p.ht)+' cm':'<span class="mut">–</span>'}</td><td class="r nw">${p.wt?esc(p.wt)+' kg':'<span class="mut">–</span>'}</td><td class="nw">${bdHTML(p.bd)}</td><td class="st-${esc(p.st)}">${esc(ST[p.st]||'正常')}</td></tr>`).join(''):`<tr><td colspan="7" class="mut empty">名單還是空的。${S.coach?'用「新增球員」表單加入第一位球員。':''}</td></tr>`;
 }
 function linkSelHTML(u){const cur=(S.linkBy||{})[u],has=Object.prototype.hasOwnProperty.call(S.linkBy||{},u);
   const ps=[...S.players].sort(psort);
@@ -1041,7 +1081,7 @@ function renderLead(){
   const k=RS.sort;rows.sort((x,y)=>(k==='name'?(parseInt(x.num)||999)-(parseInt(y.num)||999):x[k]-y[k])*RS.dir);
   const f=(v,pct)=>pct?(v<0?'–':(Math.round(v*1000)/10)+'%'):(tot?Math.round(v):v.toFixed(1));
   $('#gLead').innerHTML=`<thead><tr>${LCOL.map(([c,l])=>`<th class="${c==='name'?'pn':'r'}"><button type="button" class="th${RS.sort===c?' on':''}" data-sort="${c}">${l}${RS.sort===c?(RS.dir<0?' ▼':' ▲'):''}</button></th>`).join('')}</tr></thead>
-    <tbody>${rows.length?rows.map(a=>`<tr><td class="pn"><b>${esc((a.num?'#'+a.num+' ':'')+a.name)}</b></td><td class="r">${a.gp}</td>${['ppg','rpg','apg','spg','bpg','tpg'].map(c=>`<td class="r${c==='ppg'?' b':''}">${f(a[c])}</td>`).join('')}${['fg','p3','ft'].map(c=>`<td class="r">${f(a[c],1)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${LCOL.length}" class="mut">還沒有球員數據。</td></tr>`}</tbody>`;
+    <tbody>${rows.length?rows.map(a=>`<tr><td class="pn">${S.players.some(p=>p.id===a.pid)?`<button type="button" class="lnkp" data-act="p-card" data-id="${esc(a.pid)}">${esc((a.num?'#'+a.num+' ':'')+a.name)}</button>`:`<b>${esc((a.num?'#'+a.num+' ':'')+a.name)}</b>`}</td><td class="r">${a.gp}</td>${['ppg','rpg','apg','spg','bpg','tpg'].map(c=>`<td class="r${c==='ppg'?' b':''}">${f(a[c])}</td>`).join('')}${['fg','p3','ft'].map(c=>`<td class="r">${f(a[c],1)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${LCOL.length}" class="mut">還沒有球員數據。</td></tr>`}</tbody>`;
 }
 $('#gLead').addEventListener('click',e=>{const b=e.target.closest('[data-sort]');if(!b)return;const c=b.dataset.sort;if(RS.sort===c)RS.dir*=-1;else{RS.sort=c;RS.dir=c==='name'?1:-1}renderLead()});
 $('#gMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;RS.mode=b.dataset.m;$$('#gMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLead()});
@@ -1249,6 +1289,58 @@ document.addEventListener('click',e=>{if(NT.open&&!e.target.closest('#ntPanel,#b
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&NT.open)ntToggle(false)});
 addEventListener('hashchange',()=>{if(S.team)setTimeout(renderNotif,0)});
 
+/* ---------- 球員卡（Yahoo Fantasy 風格） ---------- */
+const PC={id:null,tab:'ov',season:null,comp:'all',mode:'tot'};
+const pcSeasons=()=>[...new Set(S.games.map(g=>g.season||seasonOf(g.date)).filter(Boolean))].sort().reverse();
+function pcGames(pid){return gSorted().filter(g=>(PC.season==='all'||(g.season||seasonOf(g.date))===PC.season)&&(PC.comp==='all'||(g.comp||'')===PC.comp))}
+function pcAgg(list,pid){const a={gp:0};GF.forEach(([k])=>a[k]=0);list.forEach(g=>{const s=(g.stats||{})[pid];if(!s||!s.p)return;a.gp++;GF.forEach(([k])=>a[k]+=gn(s[k]))});
+  a.pts=2*a.m2+3*a.m3+a.mf;a.reb=a.or+a.dr;a.fgm=a.m2+a.m3;a.fga=a.a2+a.a3;return a}
+const f1=v=>(Math.round(v*10)/10).toFixed(1),pctS=(m,a)=>a?(m/a).toFixed(3).replace(/^0/,''):'—';
+function pcAge(bd){if(!/^\d{4}-\d{2}-\d{2}$/.test(bd||''))return '';const b=new Date(bd+'T00:00'),n=new Date();let y=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))y--;return y+' 歲'}
+function pcOpen(id){const p=S.players.find(x=>x.id===id);if(!p)return;PC.id=id;PC.tab='ov';const ss=pcSeasons();if(!PC.season||(PC.season!=='all'&&!ss.includes(PC.season)))PC.season=ss[0]||'all';
+  $('#pcard').classList.remove('hide');document.body.classList.add('pcopen');renderPCard();setTimeout(()=>$('#pcard .pcx')?.focus(),30)}
+function pcClose(){PC.id=null;$('#pcard').classList.add('hide');document.body.classList.remove('pcopen')}
+function renderPCard(){if(!PC.id)return;const p=S.players.find(x=>x.id===PC.id);if(!p){pcClose();return}
+  const pid=p.id,list=pcGames(pid),played=list.filter(g=>(g.stats||{})[pid]?.p),A=pcAgg(list,pid),ss=pcSeasons(),cs=[...new Set(S.games.map(g=>g.comp).filter(Boolean))];
+  const can=(S.coach||(S.linkBy||{})[S.me]===pid)&&!S.ro;
+  const lab=p.cap?'隊長':p.st&&p.st!=='ok'?ST[p.st]:'球員';
+  const sznLab=PC.season==='all'?'生涯':PC.season+' 學年';
+  const head=`<div class="pch"><span class="pclab">${esc(lab)}</span><button type="button" class="pcx" data-act="pc-close" aria-label="關閉">✕</button>
+    <div class="pcname">${esc(p.name)}</div><div class="pcsub">${esc(p.pos||'球員')}${p.num?` #${esc(p.num)}`:''} <span>•</span> ${esc(/師範大學.*男籃/.test(S.team?.name||'')?'臺師大男籃':(S.team?.name||''))}</div>
+    <div class="pcph">${okId(p.photo)?`<img alt="" data-media="${esc(p.photo)}">`:`<span class="pcnum">${esc(p.num||initials(p.name))}</span>`}</div></div>
+    <div class="pcstrip"><div><b>${A.gp?f1(A.pts/A.gp):'—'}</b><span>場均得分</span></div><div><b>${A.gp}</b><span>出賽（${esc(sznLab)}）</span></div><div><b>${A.fga?(Math.round(A.fgm/A.fga*1000)/10)+'%':'—'}</b><span>投籃命中率</span></div></div>`;
+  const filt=`<div class="pcfilt"><select data-pc="season" aria-label="學年度"><option value="all">全部學年度</option>${ss.map(x=>`<option value="${esc(x)}"${x===PC.season?' selected':''}>${esc(x)} 學年度</option>`).join('')}</select><select data-pc="comp" aria-label="賽事"><option value="all">全部賽事</option>${cs.map(x=>`<option${x===PC.comp?' selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
+  if(PC.season==='all')filt.replace('value="all">','value="all" selected>');
+  const tabs=`<div class="pctabs" role="tablist">${[['ov','總覽'],['log','比賽紀錄'],['st','數據']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${PC.tab===k}" data-act="pc-tab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  let body='';
+  if(PC.tab==='ov'){const avg=k=>A.gp?f1(A[k]/A.gp):'—';
+    const recent=played.slice(0,6).reverse(),mx=Math.max(10,...recent.map(g=>gpts(g.stats[pid])));
+    body=`${filt}<div class="pctiles">${[['得分',avg('pts')],['籃板',avg('reb')],['助攻',avg('as')],['抄截',avg('st')],['阻攻',avg('bk')],['失誤',avg('to')],['三分%',A.a3?(Math.round(A.m3/A.a3*1000)/10)+'%':'—'],['罰球%',A.af?(Math.round(A.mf/A.af*1000)/10)+'%':'—']].map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+      <h4 class="pch4">最近出賽得分</h4>${recent.length?`<div class="pcbars">${recent.map(g=>{const v=gpts(g.stats[pid]);return `<button type="button" class="pcbar" data-act="pc-game" data-id="${esc(g.id)}" title="${esc(g.date)} vs ${esc(g.opp||'')}"><i style="height:${Math.max(4,v/mx*100)}%"><em>${v}</em></i><span>${esc((g.date||'').slice(5).replace('-','/'))}</span><small>${esc((g.opp||'').slice(0,4))}</small></button>`}).join('')}</div>`:'<p class="pcmut">這段期間還沒有出賽紀錄。</p>'}
+      <h4 class="pch4">個人資料</h4><dl class="pcinfo">${[['位置',p.pos],['背號',p.num?'#'+p.num:''],['身高',p.ht?p.ht+' cm':''],['體重',p.wt?p.wt+' kg':''],['生日',p.bd?p.bd.replace(/-/g,'/')+(pcAge(p.bd)?'（'+pcAge(p.bd)+'）':''):''],['狀態',ST[p.st]||'正常']].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v||'—')}</dd></div>`).join('')}</dl>
+      ${can?`<button type="button" class="pcedit" data-act="edit-p" data-id="${esc(pid)}">${S.coach?'編輯球員資料':'編輯我的資料'}</button>`:''}`}
+  else if(PC.tab==='log'){const fgp=s=>{const a=gn(s.a2)+gn(s.a3);return a?(gn(s.m2)+gn(s.m3))/a:null};
+    const av={pts:A.gp?A.pts/A.gp:0,reb:A.gp?A.reb/A.gp:0,as:A.gp?A.as/A.gp:0,fg:A.fga?A.fgm/A.fga:null};
+    const cls=(v,m,pct)=>{if(v==null||m==null||!A.gp||A.gp<2)return '';if(pct)return v>=m+.12?' hi':v<=m-.12?' lo':'';const d=Math.max(2,m*.3);return v>=m+d?' hi':v<=m-d?' lo':''};
+    body=`${filt}${list.length?`<div class="pclogw"><table class="pclog"><thead><tr><th class="sd">日期</th><th class="so">對手</th><th>得分</th><th>投籃</th><th>FG%</th><th>三分</th><th>罰球</th><th>籃板</th><th>助攻</th><th>抄截</th><th>阻攻</th><th>失誤</th><th>犯規</th></tr></thead><tbody>
+      ${list.map(g=>{const s=(g.stats||{})[pid],d=(g.date||'').slice(5).replace('-','/'),r=gres(g);const lead=`<td class="sd"><b>${esc(d)}</b>${r?`<i class="wl ${r}">${{W:'勝',L:'敗',D:'和'}[r]}</i>`:''}</td><td class="so">${esc(g.opp||'—')}</td>`;
+        if(!s||!s.p)return `<tr data-act="pc-game" data-id="${esc(g.id)}">${lead}${'<td><span class="dash">—</span></td>'.repeat(11)}</tr>`;
+        const pts=gpts(s),reb=greb(s),fg=fgp(s);return `<tr data-act="pc-game" data-id="${esc(g.id)}">${lead}<td><span class="c b${cls(pts,av.pts)}">${pts}</span></td><td><span class="c">${gn(s.m2)+gn(s.m3)}/${gn(s.a2)+gn(s.a3)}</span></td><td><span class="c${cls(fg,av.fg,1)}">${fg==null?'—':fg.toFixed(3).replace(/^0/,'')}</span></td><td><span class="c">${gn(s.m3)}/${gn(s.a3)}</span></td><td><span class="c">${gn(s.mf)}/${gn(s.af)}</span></td><td><span class="c${cls(reb,av.reb)}">${reb}</span></td><td><span class="c${cls(gn(s.as),av.as)}">${gn(s.as)}</span></td><td><span class="c">${gn(s.st)}</span></td><td><span class="c">${gn(s.bk)}</span></td><td><span class="c">${gn(s.to)}</span></td><td><span class="c">${gn(s.pf)}</span></td></tr>`}).join('')}</tbody></table></div>
+      <div class="pcleg"><b>跟自己平均比</b><span><i class="g"></i>高於</span><span><i class="t"></i>一般</span><span><i class="r"></i>低於</span></div><p class="pcmut small">點任一場可以看整場數據。— 是沒有上場。</p>`:'<p class="pcmut">這段期間沒有比賽。</p>'}`}
+  else{const all=gSorted().filter(g=>PC.comp==='all'||(g.comp||'')===PC.comp),pl=all.filter(g=>(g.stats||{})[pid]?.p);
+    const per=[['最近 3 場',pl.slice(0,3)],['最近 5 場',pl.slice(0,5)],...ss.map(x=>[x+' 學年度',all.filter(g=>(g.season||seasonOf(g.date))===x)]),['生涯',all]];
+    const tot=PC.mode==='tot';
+    const row=([l,L])=>{const a=pcAgg(L,pid),d=tot?1:(a.gp||1),v=x=>a.gp?(tot?x:f1(x/d)):'—',sh=(m,at)=>a.gp?(tot?`${m}/${at}`:`${f1(m/d)}/${f1(at/d)}`):'—';
+      return `<tr><th>${esc(l)}</th><td>${a.gp||'—'}</td><td class="b">${v(a.pts)}</td><td>${sh(a.fgm,a.fga)}</td><td>${a.gp?pctS(a.fgm,a.fga):'—'}</td><td>${sh(a.m3,a.a3)}</td><td>${a.gp?pctS(a.m3,a.a3):'—'}</td><td>${sh(a.mf,a.af)}</td><td>${a.gp?pctS(a.mf,a.af):'—'}</td><td>${v(a.reb)}</td><td>${v(a.as)}</td><td>${v(a.st)}</td><td>${v(a.bk)}</td><td>${v(a.to)}</td><td>${v(a.pf)}</td></tr>`};
+    body=`<div class="pcfilt"><select data-pc="comp" aria-label="賽事"><option value="all">全部賽事</option>${cs.map(x=>`<option${x===PC.comp?' selected':''}>${esc(x)}</option>`).join('')}</select><div class="pcseg">${[['tot','總計'],['avg','平均']].map(([k,l])=>`<button type="button" data-act="pc-mode" data-v="${k}" aria-pressed="${PC.mode===k}">${l}</button>`).join('')}</div></div>
+      <div class="pclogw"><table class="pcst"><thead><tr><th>期間</th><th>出賽</th><th>得分</th><th>投籃</th><th>FG%</th><th>三分</th><th>3P%</th><th>罰球</th><th>FT%</th><th>籃板</th><th>助攻</th><th>抄截</th><th>阻攻</th><th>失誤</th><th>犯規</th></tr></thead><tbody>${per.map(row).join('')}</tbody></table></div>`}
+  $('#pcard .pcin').innerHTML=head+tabs+`<div class="pcbody">${body}</div>`;
+  const sel=$('#pcard [data-pc=season]');if(sel)sel.value=PC.season;
+  hydrate();resolveNames([])}
+$('#pcard').addEventListener('change',e=>{const s=e.target.closest('[data-pc]');if(!s)return;PC[s.dataset.pc]=s.value;renderPCard()});
+$('#pcard').addEventListener('click',e=>{if(e.target.id==='pcard')pcClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PC.id)pcClose()});
+
 /* ---------- views ---------- */
 const VIEWS=['overview','schedule','records','photos','roster','tactics','notes'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v))}
@@ -1335,6 +1427,11 @@ document.addEventListener('click',async e=>{
   if(act==='an-edit'){const r=S.reminders.find(x=>x.id===id);if(r&&S.coach)anOpen(r);return}
   if(act==='an-del'){if(S.coach&&arm(b,'確定刪除？'))await run(()=>tref().collection('reminders').doc(id).delete(),'公告已刪除');return}
   if(act==='rs-open'){S.rsOpen=S.rsOpen||{};S.rsOpen[id]=S.rsOpen[id]===v?null:v;renderAll();return}
+  if(act==='p-card'){pcOpen(id);return}
+  if(act==='pc-close'){pcClose();return}
+  if(act==='pc-tab'){PC.tab=v;renderPCard();$('#pcard').scrollTop=0;return}
+  if(act==='pc-mode'){PC.mode=v;renderPCard();return}
+  if(act==='pc-game'){pcClose();RS.season='all';RS.comp='all';RS.open=id;location.hash='records';setTimeout(()=>{renderRecords();const c=$$('#gList .gcard').find(x=>x.dataset.id===id);if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},80);return}
   if(act==='rename'){openRename();return}
   if(act==='g-new'){openGForm(null);return}
   if(act==='g-open'){if(e.target.closest('a'))return;RS.open=RS.open===id?null:id;renderRecords();if(RS.open){const c=$$('#gList .gcard').find(x=>x.dataset.id===RS.open);if(c)c.scrollIntoView({behavior:'smooth',block:'start'})}return}
@@ -1349,7 +1446,7 @@ document.addEventListener('click',async e=>{
     setTimeout(()=>{f.date.focus({preventScroll:true});f.date.classList.add('flash');setTimeout(()=>f.date.classList.remove('flash'),1600)},350);toast('已複製，日期先幫你填下週同一天');return}
   if(act==='edit-ev'){const ev=S.events.find(x=>x.id===id),f=$('#evF');if(!ev)return;for(const k of ['type','title','date','time','place','opp','us','them','notes'])f[k].value=ev[k]??'';f.mcat.value=mc(ev);f.vids.value=(Array.isArray(ev.videos)?ev.videos.filter(isUrl):[]).join('\n');fillPlaces(ev.type==='practice'?(PLACES().includes(ev.place)?ev.place:(ev.place?'__other':PLACES()[0])):undefined);if(ev.type==='practice'&&PLACES().includes(ev.place))f.place.value='';f.id.value=id;$('#evFT').textContent='編輯行程';f.querySelector('.cancel').classList.remove('hide');syncMatch();f.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(act==='del-ev'){if(arm(b))await run(()=>tref().collection('events').doc(id).delete(),'行程已刪除');return}
-  if(act==='edit-p'){const self=!S.coach&&(S.linkBy||{})[S.me]===id;if((!S.coach&&!self)||S.ro)return;const p=S.players.find(x=>x.id===id),f=$('#pF');if(!p)return;f.classList.toggle('self',self);f.name.readOnly=self;document.body.classList.toggle('pself',self);if(p.pos&&![...f.pos.options].some(o=>o.value===p.pos))f.pos.add(new Option(p.pos,p.pos));for(const k of ['kind','name','num','pos','st','ht','wt','bd','tel'])f[k].value=p[k]??'';f.cap.checked=!p.kind&&!!p.cap;setTimeout(()=>f.name.focus({preventScroll:true}),400);f.id.value=id;$('#pFT').textContent=self?'編輯我的資料':p.kind?'編輯'+p.kind:'編輯球員';syncKind();resetPh(p);f.querySelector('.cancel').classList.remove('hide');show('#pDel',true);f.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(act==='edit-p'){if(PC.id)pcClose();const self=!S.coach&&(S.linkBy||{})[S.me]===id;if((!S.coach&&!self)||S.ro)return;const p=S.players.find(x=>x.id===id),f=$('#pF');if(!p)return;f.classList.toggle('self',self);f.name.readOnly=self;document.body.classList.toggle('pself',self);if(p.pos&&![...f.pos.options].some(o=>o.value===p.pos))f.pos.add(new Option(p.pos,p.pos));for(const k of ['kind','name','num','pos','st','ht','wt','bd','tel'])f[k].value=p[k]??'';f.cap.checked=!p.kind&&!!p.cap;setTimeout(()=>f.name.focus({preventScroll:true}),400);f.id.value=id;$('#pFT').textContent=self?'編輯我的資料':p.kind?'編輯'+p.kind:'編輯球員';syncKind();resetPh(p);f.querySelector('.cancel').classList.remove('hide');show('#pDel',true);f.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(act==='del-p'){if(arm(b))await run(()=>tref().collection('players').doc(id).delete(),'已從名單移除');return}
   if(act==='n-tog'){if(NST.n.has(id))NST.n.delete(id);else{NST.n.add(id);ntMarkRead(id);ncMarkRead(id)}renderNotes();return}
   if(act==='n-like'){ncLike(id);return}
