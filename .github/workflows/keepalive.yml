@@ -19,8 +19,8 @@ jobs:
           KEY=$(grep -oE "sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9._-]+" config.js | head -1)
           if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "config.js 裡找不到網址或金鑰"; exit 1; fi
           for i in 1 2 3; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$URL/rest/v1/teams?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
-            echo "第 $i 次：HTTP $code"
+            code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 "$URL/rest/v1/teams?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" 2>err.txt) || code=000
+            echo "第 $i 次：HTTP $code $(cat err.txt 2>/dev/null)"
             if [ "$code" -ge 200 ] && [ "$code" -lt 500 ]; then exit 0; fi
             sleep 20
           done
