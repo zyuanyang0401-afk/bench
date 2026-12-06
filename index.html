@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796558086">
+<meta name="bench-build" content="1796560219">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -315,6 +315,14 @@ body.pcopen{overflow:hidden}
 .tstat tfoot td{background:color-mix(in srgb,var(--ink) 4%,var(--panel))}.tstat tfoot td.pn{background:color-mix(in srgb,var(--ink) 4%,var(--panel))}.tstat tfoot tr+tr td{border-top:1px solid var(--line)}
 @media(min-width:601px){table.roster{table-layout:fixed}table.roster .c-no{width:max(7%,60px)}table.roster th{white-space:nowrap}table.roster .c-nm{width:31%}table.roster .c-bd{width:16%}
  table.roster th.c,table.roster tbody td:nth-child(n+3){text-align:center}table.roster tbody td:nth-child(2){overflow:hidden}table.roster .pc{flex-wrap:wrap;row-gap:4px}}
+.rgbox{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}.rgh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rgtog{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:32px}.rgtog:disabled{cursor:default}.rgtog[aria-expanded=true] .chev{transform:rotate(90deg)}.rgtog:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rgcnt{font:700 13px "Barlow Condensed",sans-serif;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}.rgcnt.over{background:var(--no);color:#fff}
+.rgme{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}.rgme.in{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.rgme.out{background:color-mix(in srgb,var(--mut) 15%,transparent);color:var(--mut)}
+.rglist li.me{font-weight:700;color:var(--acc)}
+.rgpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:10px}
+.rgp{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px}.rgp input{width:18px;height:18px;min-height:18px;margin:0}.rgp.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}.rgp:has(input:disabled){opacity:.45;cursor:not-allowed}.rgp small{color:var(--no);font-size:11px}
+.rgp .no{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);font:700 13px "Barlow Condensed",sans-serif}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -749,6 +757,21 @@ function renderHead(){
   S.rec=r;$('#code').textContent=t.code||'';
 }
 
+/* ---------- 大專盃登錄名單（教練限定，最多 12 人） ---------- */
+const RG={edit:null,sel:null,open:{}};const RGMAX=12;
+const isCup=e=>e&&e.type==='match'&&mc(e)==='cup';
+const rgPlayers=()=>S.players.filter(p=>!p.kind).sort((a,b)=>(parseInt(a.num)||999)-(parseInt(b.num)||999)||String(a.name).localeCompare(String(b.name),'zh-Hant'));
+function rgHTML(e,dark){if(!isCup(e))return '';const ids=(Array.isArray(e.roster)?e.roster:[]).filter(id=>S.players.some(p=>p.id===id)),me=(S.linkBy||{})[S.me],mine=me&&S.players.some(p=>p.id===me&&!p.kind);
+  if(RG.edit===e.id&&S.head){const sel=RG.sel;return `<div class="rgbox rgedit"><div class="rgh"><b>編輯登錄名單</b><span class="rgcnt${sel.size>RGMAX?' over':''}">${sel.size} / ${RGMAX}</span></div>
+    <div class="rgpick">${rgPlayers().map(p=>`<label class="rgp${sel.has(p.id)?' on':''}${p.st&&p.st!=='ok'?' hurt':''}"><input type="checkbox" data-rg="${esc(p.id)}"${sel.has(p.id)?' checked':''}${!sel.has(p.id)&&sel.size>=RGMAX?' disabled':''}><span class="no">${esc(p.num||'–')}</span><span>${esc(p.name)}</span>${p.st&&p.st!=='ok'?`<small>${esc(ST[p.st])}</small>`:''}</label>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" class="sm" data-act="rg-cancel">取消</button><button type="button" class="sm pri" data-act="rg-save" data-id="${esc(e.id)}">儲存名單</button></div></div>`}
+  const list=rgPlayers().filter(p=>ids.includes(p.id)),open=RG.open[e.id];
+  const status=!ids.length?'':mine?(ids.includes(me)?'<span class="rgme in">✓ 你在登錄名單內</span>':'<span class="rgme out">你這場沒有登錄</span>'):'';
+  if(!ids.length&&!S.head)return '';
+  return `<div class="rgbox${dark?' dk':''}"><div class="rgh"><button type="button" class="rgtog" data-act="rg-tog" data-id="${esc(e.id)}" aria-expanded="${!!open}"${ids.length?'':' disabled'}><span class="chev" aria-hidden="true">›</span><b>大專盃登錄名單</b><span class="rgcnt">${ids.length} / ${RGMAX}</span></button>${status}<span style="flex:1"></span>${S.head&&!S.ro?`<button type="button" class="sm" data-act="rg-edit" data-id="${esc(e.id)}">${ids.length?'編輯':'登錄名單'}</button>`:''}</div>
+    ${open&&ids.length?`<ol class="rsppl rglist">${list.map(p=>`<li class="${p.id===me?'me':''}"><span class="no">${esc(p.num||'–')}</span><span>${esc(p.name)}</span></li>`).join('')}</ol>`:''}</div>`}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-rg]');if(!c||!RG.sel)return;const id=c.dataset.rg;if(c.checked){if(RG.sel.size>=RGMAX){c.checked=false;toast(`登錄名單最多 ${RGMAX} 人`);return}RG.sel.add(id)}else RG.sel.delete(id);renderAll()});
+
 function rsvpHTML(e){
   const rs=S.rsvpBy[e.id]||{},mine=rs[S.me];const g=k=>Object.keys(rs).filter(u=>rs[u]===k&&(S.team.memberIds||[]).includes(u));
   const y=g('yes'),n=g('no'),m=g('maybe');
@@ -770,7 +793,7 @@ function evItem(e){
   return `<li class="ev" data-eid="${esc(e.id)}"><div class="evd"><span class="num">${d.getDate()||''}</span><span>${d.getMonth()+1}月 週${WD[d.getDay()]||''}</span></div><div>
    <div><span class="tag t-${esc(e.type)}${e.type==='match'?' mc-'+esc(mc(e)):''}">${esc(e.type==='match'?MCAT[mc(e)]:(TYPE[e.type]||'活動'))}</span><b>${evTitle(e)||'比賽'}</b>${e.date>=today()?`<span class="badge" data-cds="${esc(cdKey(e))}"></span>`:''}${r?` <span class="res ${r}">${{W:'勝',L:'敗',D:'和'}[r]} ${esc(e.us)}:${esc(e.them)}</span>`:''}</div>
    <div class="evmeta"><span class="nw">${esc(e.time||'時間未定')}</span>${e.place?'<span class="sep">·</span>'+esc(e.place):''}</div>${e.notes?`<div class="evnote">${esc(e.notes)}</div>`:''}${vidHTML(e)}
-   ${calHTML(e)}${rsvpHTML(e)}
+   ${rgHTML(e)}${calHTML(e)}${rsvpHTML(e)}
    <div class="row coach-only w" style="margin-top:8px"><button class="sm" data-act="edit-ev" data-id="${esc(e.id)}">${e.type==='match'?'編輯 / 填比分':'編輯'}</button><button class="sm" data-act="copy-ev" data-id="${esc(e.id)}">複製</button><button class="sm danger" data-act="del-ev" data-id="${esc(e.id)}">刪除</button></div></div></li>`;
 }
 const MCAT={cup:'大專盃',fall:'秋季聯賽',friendly:'友誼賽'};const mc=e=>MCAT[e.mcat]?e.mcat:'cup';
@@ -819,7 +842,7 @@ function renderOverview(){
   const t=today(),all=sortedEvents(),up=all.filter(e=>e.date>=t);
   $('#sPlayers').textContent=S.players.filter(p=>!p.kind).length;$('#sUp').textContent=up.length;$('#sPlays').textContent=S.plays.length;$('#sNotes').textContent=S.notes.length;
   const card=(n,type,label)=>n?`<div class="next${type==='practice'?' nx-p':''}"><div><div class="small" style="opacity:.8">${label}</div><h3 style="margin-top:6px">${evTitle(n)||'比賽'}</h3>
-    <div class="mut">${esc(n.date)}（週${WD[new Date(n.date+'T00:00').getDay()]}）${esc(n.time||'')}${n.place?' · '+esc(n.place):''}</div></div><div class="cd" data-cd="${esc(cdKey(n))}" aria-live="off"></div>${rsvpHTML(n)}</div>`
+    <div class="mut">${esc(n.date)}（週${WD[new Date(n.date+'T00:00').getDay()]}）${esc(n.time||'')}${n.place?' · '+esc(n.place):''}</div></div><div class="cd" data-cd="${esc(cdKey(n))}" aria-live="off"></div>${rgHTML(n,1)}${rsvpHTML(n)}</div>`
     :`<div class="next${type==='practice'?' nx-p':''}" style="min-height:0"><div class="small" style="opacity:.8">${label}</div><p class="mut" style="margin:0">目前沒有排定的${type==='match'?'比賽':'練球'}。${S.coach?'到「行程」頁新增。':''}</p></div>`;
   const nm_=up.find(e=>e.type==='match'),np=up.find(e=>e.type==='practice');
   $('#nextBox').innerHTML=`<div style="display:grid;gap:16px">${card(nm_,'match','下一場比賽'+(nm_?' · '+MCAT[mc(nm_)]:''))}${card(np,'practice','下一次練球')}</div>`;
@@ -1494,6 +1517,11 @@ document.addEventListener('click',async e=>{
   if(act==='pc-tab'){PC.tab=v;renderPCard();$('#pcard').scrollTop=0;return}
   if(act==='pc-mode'){PC.mode=v;renderPCard();return}
   if(act==='pc-game'){pcClose();RS.season='all';RS.comp='all';RS.open=id;location.hash='records';setTimeout(()=>{renderRecords();const c=$$('#gList .gcard').find(x=>x.dataset.id===id);if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},80);return}
+  if(act==='rg-tog'){RG.open[id]=!RG.open[id];renderAll();return}
+  if(act==='rg-edit'){if(!S.head)return;const ev=S.events.find(x=>x.id===id);RG.edit=id;RG.sel=new Set((ev&&Array.isArray(ev.roster)?ev.roster:[]).filter(x=>S.players.some(p=>p.id===x)));renderAll();return}
+  if(act==='rg-cancel'){RG.edit=null;RG.sel=null;renderAll();return}
+  if(act==='rg-save'){if(!S.head||!RG.sel)return;if(RG.sel.size>RGMAX){toast(`最多 ${RGMAX} 人`);return}const ids=rgPlayers().filter(p=>RG.sel.has(p.id)).map(p=>p.id);
+    const ok=await run(()=>tref().collection('events').doc(id).update({roster:ids}),`登錄名單已儲存（${ids.length} 人）`);if(ok!==false){RG.edit=null;RG.sel=null;RG.open[id]=true;renderAll()}return}
   if(act==='rename'){openRename();return}
   if(act==='g-new'){openGForm(null);return}
   if(act==='g-open'){if(e.target.closest('a'))return;RS.open=RS.open===id?null:id;renderRecords();if(RS.open){const c=$$('#gList .gcard').find(x=>x.dataset.id===RS.open);if(c)c.scrollIntoView({behavior:'smooth',block:'start'})}return}
