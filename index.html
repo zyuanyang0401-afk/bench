@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796555006">
+<meta name="bench-build" content="1796556223">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -311,6 +311,8 @@ body.pcopen{overflow:hidden}
 .pclogw.lg{padding:0}.pclogw.lg::after{content:'';display:block;width:16px}.pclog tr>:last-child,.pcst tr>:last-child{padding-right:16px}.pcst tr>:first-child{padding-left:16px!important}.pcst thead th:first-child{position:sticky;left:0;background:#15171d;z-index:2}.pcst tbody th{border-right:1px solid #2f333d}
 .pcleg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:#1f222b;font-size:13px}.pcleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}.pcleg .g{background:#3fbf5f}.pcleg .t{background:#9aa0ad}.pcleg .r{background:#e05265}
 .pcst{border-spacing:0}.pcst tbody th{color:#fff;position:sticky;left:0;background:#15171d;text-align:left;font:italic 800 16px "Barlow Condensed","Noto Sans TC",sans-serif;padding:14px 12px 14px 0;z-index:1}.pcst thead th{text-align:right}.pcst thead th:first-child{text-align:left}.pcst td{text-align:right;padding:14px 8px;color:#c7cbd4;border-top:1px solid #2a2d36}.pcst tbody th{border-top:1px solid #2a2d36}.pcst td.b{color:#fff;font-weight:700}
+.tstat .trow{cursor:pointer}.tstat .trow:hover td{background:color-mix(in srgb,var(--acc) 5%,var(--panel))}.tstat .res{font-size:11px;padding:1px 5px;border-radius:4px;color:#fff;font-weight:700}.tstat .res.W{background:var(--ok)}.tstat .res.L{background:var(--no)}.tstat .res.D{background:var(--grey)}
+.tstat tfoot td{background:color-mix(in srgb,var(--ink) 4%,var(--panel))}.tstat tfoot td.pn{background:color-mix(in srgb,var(--ink) 4%,var(--panel))}.tstat tfoot tr+tr td{border-top:1px solid var(--line)}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -441,6 +443,9 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <div class="chips" id="gMode" style="margin:0"><button type="button" class="sm" data-m="avg" aria-pressed="true">場均</button><button type="button" class="sm" data-m="tot" aria-pressed="false">總計</button></div></div>
       <p class="mut small" style="margin:0 0 8px">點欄位標題可以排序。只算目前篩選的學年度和賽事。</p>
       <div class="scroll boxwrap"><table class="box lead" id="gLead"></table></div>
+      <div class="sech" style="margin-top:28px"><h3 style="margin:0">團隊數據</h3></div>
+      <p class="mut small" style="margin:0 0 8px">每一場的全隊數據，由登記的球員數據自動加總，不用另外填。點任一場可以看整場紀錄。eFG% 是把三分球多算半顆的命中率。</p>
+      <div class="scroll boxwrap"><table class="box tstat" id="gTeam"></table></div>
     </section>
 
     <section class="view" id="v-photos">
@@ -1058,7 +1063,7 @@ function renderRecords(){
     ${top&&gpts(top.s)?`<div class="mut small">得分王：${esc((top.num?'#'+top.num+' ':'')+top.name)} ${gpts(top.s)} 分</div>`:`<div class="mut small">${rows.length?'':'尚未輸入球員數據'}</div>`}${gVids(g)}</div>
     <div class="gsc">${x?`<span class="res ${x}">${{W:'勝',L:'敗',D:'和'}[x]}</span><span class="res">${esc(g.us)}:${esc(g.them)}</span>`:'<span class="mut small">未填比分</span>'}</div></li>`}).join('')
     :`<li class="card mut">${S.games.length?'這個篩選條件沒有比賽。':'還沒有比賽紀錄。'+(S.coach?'按右上角「＋ 新增比賽紀錄」，或從行程帶入已經打完的比賽。':'')}</li>`;
-  renderDetail();{const bx=$('#gDetail'),c=RS.open&&$$('#gList .gcard').find(x=>x.dataset.id===RS.open);if(bx&&c&&!bx.classList.contains('hide')){const li=document.createElement('li');li.className='gdet';li.append(bx);c.after(li)}}renderLead();
+  renderTeam();renderDetail();{const bx=$('#gDetail'),c=RS.open&&$$('#gList .gcard').find(x=>x.dataset.id===RS.open);if(bx&&c&&!bx.classList.contains('hide')){const li=document.createElement('li');li.className='gdet';li.append(bx);c.after(li)}}renderLead();
 }
 function boxTable(rows,editable){
   const head=`<thead><tr><th class="pn">球員</th>${editable?'<th>上場</th>':''}<th class="r">得分</th><th class="r">2分</th><th class="r">3分</th><th class="r">罰球</th><th class="r">籃板</th><th class="r">助攻</th><th class="r">抄截</th><th class="r">阻攻</th><th class="r">失誤</th><th class="r">犯規</th></tr></thead>`;
@@ -1078,6 +1083,25 @@ function renderDetail(){
       :`<p class="mut">這場還沒有輸入球員數據。${S.coach?'按「編輯」就能填。':''}</p>`}`;
 }
 const LCOL=[['name','球員'],['gp','出賽'],['ppg','得分'],['rpg','籃板'],['apg','助攻'],['spg','抄截'],['bpg','阻攻'],['tpg','失誤'],['fg','投籃%'],['p3','3分%'],['ft','罰球%']];
+/* ---------- 團隊數據（逐場） ---------- */
+function teamAgg(g){const a={n:0};GF.forEach(([k])=>a[k]=0);gStatRows(g).forEach(({s})=>{a.n++;GF.forEach(([k])=>a[k]+=gn(s[k]))});
+  a.fgm=a.m2+a.m3;a.fga=a.a2+a.a3;a.reb=a.or+a.dr;a.pts=(g.us!==''&&g.us!=null&&isFinite(+g.us))?+g.us:2*a.m2+3*a.m3+a.mf;a.opp=(g.them!==''&&g.them!=null&&isFinite(+g.them))?+g.them:null;return a}
+function renderTeam(){const el=$('#gTeam');if(!el)return;const L=gFiltered();
+  const pc=(m,a)=>a?(Math.round(m/a*1000)/10)+'%':'–',sh=(m,a)=>`${m}/${a}`;
+  const cols=['日期','對手','比分','投籃','FG%','三分','3P%','罰球','FT%','籃板','進攻板','防守板','助攻','抄截','阻攻','失誤','犯規','eFG%','助攻/失誤'];
+  const rows=L.map(g=>({g,a:teamAgg(g)}));
+  const line=(g,a)=>{const r=gres(g),has=a.n>0,d=(g.date||'').slice(5).replace('-','/');
+    return `<tr class="trow" data-act="g-open" data-id="${esc(g.id)}"><td class="pn"><b>${esc(d)}</b>${r?` <span class="res ${r}">${{W:'勝',L:'敗',D:'和'}[r]}</span>`:''}</td><td>${esc(g.opp||'—')}</td><td class="r b">${g.us!==''&&g.us!=null?esc(g.us)+' : '+esc(g.them??''):'—'}</td>`+
+      (has?`<td class="r">${sh(a.fgm,a.fga)}</td><td class="r">${pc(a.fgm,a.fga)}</td><td class="r">${sh(a.m3,a.a3)}</td><td class="r">${pc(a.m3,a.a3)}</td><td class="r">${sh(a.mf,a.af)}</td><td class="r">${pc(a.mf,a.af)}</td><td class="r b">${a.reb}</td><td class="r">${a.or}</td><td class="r">${a.dr}</td><td class="r">${a.as}</td><td class="r">${a.st}</td><td class="r">${a.bk}</td><td class="r">${a.to}</td><td class="r">${a.pf}</td><td class="r">${a.fga?(Math.round((a.fgm+.5*a.m3)/a.fga*1000)/10)+'%':'–'}</td><td class="r">${a.to?(a.as/a.to).toFixed(2):'–'}</td>`
+      :`<td class="r mut" colspan="16">還沒有登記球員數據</td>`)+`</tr>`};
+  const avgRow=(lab,list)=>{const ok=list.filter(x=>x.a.n>0),n=ok.length;if(!list.length)return '';const S2={};['fgm','fga','m3','a3','mf','af','reb','or','dr','as','st','bk','to','pf'].forEach(k=>S2[k]=ok.reduce((t,x)=>t+x.a[k],0));
+    const sc=list.filter(x=>x.a.opp!=null),us=sc.reduce((t,x)=>t+x.a.pts,0),th=sc.reduce((t,x)=>t+x.a.opp,0),f=v=>n?(v/n).toFixed(1):'–';
+    return `<tr><td class="pn">${lab}<span class="mut small">（${list.length} 場）</span></td><td></td><td class="r">${sc.length?(us/sc.length).toFixed(1)+' : '+(th/sc.length).toFixed(1):'—'}</td><td class="r">${n?f(S2.fgm)+'/'+f(S2.fga):'–'}</td><td class="r">${pc(S2.fgm,S2.fga)}</td><td class="r">${n?f(S2.m3)+'/'+f(S2.a3):'–'}</td><td class="r">${pc(S2.m3,S2.a3)}</td><td class="r">${n?f(S2.mf)+'/'+f(S2.af):'–'}</td><td class="r">${pc(S2.mf,S2.af)}</td><td class="r">${f(S2.reb)}</td><td class="r">${f(S2.or)}</td><td class="r">${f(S2.dr)}</td><td class="r">${f(S2.as)}</td><td class="r">${f(S2.st)}</td><td class="r">${f(S2.bk)}</td><td class="r">${f(S2.to)}</td><td class="r">${f(S2.pf)}</td><td class="r">${S2.fga?(Math.round((S2.fgm+.5*S2.m3)/S2.fga*1000)/10)+'%':'–'}</td><td class="r">${S2.to?(S2.as/S2.to).toFixed(2):'–'}</td></tr>`};
+  const W=rows.filter(x=>gres(x.g)==='W'),Lo=rows.filter(x=>gres(x.g)==='L');
+  el.innerHTML=rows.length?`<thead><tr>${cols.map((c,i)=>`<th class="${i===0?'pn':i<2?'':'r'}">${c}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>line(x.g,x.a)).join('')}</tbody>
+    <tfoot>${avgRow('場均',rows)}${W.length&&Lo.length?avgRow('勝場平均',W)+avgRow('敗場平均',Lo):''}</tfoot>`
+    :`<tbody><tr><td class="mut empty">這個篩選條件下沒有比賽。</td></tr></tbody>`}
+
 function renderLead(){
   const L=gFiltered(),agg={};
   L.forEach(g=>gStatRows(g).forEach(({pid,s,name,num})=>{const a=agg[pid]||(agg[pid]={pid,name,num,gp:0});a.gp++;GF.forEach(([k])=>a[k]=(a[k]||0)+gn(s[k]))}));
