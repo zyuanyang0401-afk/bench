@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796554203">
+<meta name="bench-build" content="1796555006">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -304,10 +304,11 @@ body.pcopen{overflow:hidden}
 .pclog,.pcst{border-collapse:separate;border-spacing:4px 6px;font-size:15px;white-space:nowrap;min-width:100%}
 .pclog th,.pcst thead th{font-size:13px;color:#cfd3db;font-weight:700;padding:4px 6px;text-align:center}
 .pclog td{text-align:center;padding:0}.pclog tbody tr{cursor:pointer}
-.pclog{border-spacing:0!important}.pclog td,.pclog th{padding:3px 2px}.pclog .sd,.pclog .so{position:sticky;background:#15171d;z-index:2;text-align:left;box-sizing:border-box}.pclog .sd{left:0;width:88px;min-width:88px;max-width:88px;padding:3px 4px 3px 0}.pclog .sd b{display:inline-block;min-width:42px}.pclog .so{left:88px;width:92px;min-width:92px;max-width:92px;padding:3px 8px 3px 4px;color:#9aa0ad;font-size:14px;overflow:hidden;text-overflow:ellipsis;border-right:1px solid #2f333d!important}.pclog thead .sd,.pclog thead .so{z-index:3}
+.pclog{border-spacing:0!important}.pclog td,.pclog th{padding:3px 2px}.pclog .sd,.pclog .so{position:sticky;background:#15171d;z-index:2;text-align:left;box-sizing:border-box}.pclog .sd{left:0;width:104px;min-width:104px;max-width:104px;padding:3px 4px 3px 16px}.pclog .sd b{display:inline-block;min-width:42px}.pclog .so{left:104px;width:92px;min-width:92px;max-width:92px;padding:3px 8px 3px 4px;color:#9aa0ad;font-size:14px;overflow:hidden;text-overflow:ellipsis;border-right:1px solid #2f333d!important}.pclog thead .sd,.pclog thead .so{z-index:3}
 .pclog .c{display:block;min-width:48px;padding:10px 8px;border-radius:8px;background:#1f222b;color:#c7cbd4}.pclog .c.b{color:#fff;font-weight:700}
 .pclog .c.hi{background:#163a1f;color:#fff}.pclog .c.lo{background:#3a1418;color:#fff}.pclog .dash{display:block;min-width:48px;padding:10px 8px;border-radius:8px;background:#1b1d24;color:#5d6270}
 .wl{font-style:normal;font-size:11px;margin-left:4px;padding:1px 5px;border-radius:4px}.wl.W{background:#1f6b35;color:#fff}.wl.L{background:#6b1f28;color:#fff}.wl.D{background:#444;color:#fff}
+.pclogw.lg{padding:0}.pclogw.lg::after{content:'';display:block;width:16px}.pclog tr>:last-child,.pcst tr>:last-child{padding-right:16px}.pcst tr>:first-child{padding-left:16px!important}.pcst thead th:first-child{position:sticky;left:0;background:#15171d;z-index:2}.pcst tbody th{border-right:1px solid #2f333d}
 .pcleg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:#1f222b;font-size:13px}.pcleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}.pcleg .g{background:#3fbf5f}.pcleg .t{background:#9aa0ad}.pcleg .r{background:#e05265}
 .pcst{border-spacing:0}.pcst tbody th{color:#fff;position:sticky;left:0;background:#15171d;text-align:left;font:italic 800 16px "Barlow Condensed","Noto Sans TC",sans-serif;padding:14px 12px 14px 0;z-index:1}.pcst thead th{text-align:right}.pcst thead th:first-child{text-align:left}.pcst td{text-align:right;padding:14px 8px;color:#c7cbd4;border-top:1px solid #2a2d36}.pcst tbody th{border-top:1px solid #2a2d36}.pcst td.b{color:#fff;font-weight:700}
 .robar{background:var(--mb);color:#1b1300;padding:8px 16px;text-align:center;font-size:14px}
@@ -1327,7 +1328,7 @@ function renderPCard(){if(!PC.id)return;const p=S.players.find(x=>x.id===PC.id);
   else if(PC.tab==='log'){const fgp=s=>{const a=gn(s.a2)+gn(s.a3);return a?(gn(s.m2)+gn(s.m3))/a:null};
     const av={pts:A.gp?A.pts/A.gp:0,reb:A.gp?A.reb/A.gp:0,as:A.gp?A.as/A.gp:0,fg:A.fga?A.fgm/A.fga:null};
     const cls=(v,m,pct)=>{if(v==null||m==null||!A.gp||A.gp<2)return '';if(pct)return v>=m+.12?' hi':v<=m-.12?' lo':'';const d=Math.max(2,m*.3);return v>=m+d?' hi':v<=m-d?' lo':''};
-    body=`${filt}${list.length?`<div class="pclogw"><table class="pclog"><thead><tr><th class="sd">日期</th><th class="so">對手</th><th>得分</th><th>投籃</th><th>FG%</th><th>三分</th><th>罰球</th><th>籃板</th><th>助攻</th><th>抄截</th><th>阻攻</th><th>失誤</th><th>犯規</th></tr></thead><tbody>
+    body=`${filt}${list.length?`<div class="pclogw lg"><table class="pclog"><thead><tr><th class="sd">日期</th><th class="so">對手</th><th>得分</th><th>投籃</th><th>FG%</th><th>三分</th><th>罰球</th><th>籃板</th><th>助攻</th><th>抄截</th><th>阻攻</th><th>失誤</th><th>犯規</th></tr></thead><tbody>
       ${list.map(g=>{const s=(g.stats||{})[pid],d=(g.date||'').slice(5).replace('-','/'),r=gres(g);const lead=`<td class="sd"><b>${esc(d)}</b>${r?`<i class="wl ${r}">${{W:'勝',L:'敗',D:'和'}[r]}</i>`:''}</td><td class="so">${esc(g.opp||'—')}</td>`;
         if(!s||!s.p)return `<tr data-act="pc-game" data-id="${esc(g.id)}">${lead}${'<td><span class="dash">—</span></td>'.repeat(11)}</tr>`;
         const pts=gpts(s),reb=greb(s),fg=fgp(s);return `<tr data-act="pc-game" data-id="${esc(g.id)}">${lead}<td><span class="c b${cls(pts,av.pts)}">${pts}</span></td><td><span class="c">${gn(s.m2)+gn(s.m3)}/${gn(s.a2)+gn(s.a3)}</span></td><td><span class="c${cls(fg,av.fg,1)}">${fg==null?'—':fg.toFixed(3).replace(/^0/,'')}</span></td><td><span class="c">${gn(s.m3)}/${gn(s.a3)}</span></td><td><span class="c">${gn(s.mf)}/${gn(s.af)}</span></td><td><span class="c${cls(reb,av.reb)}">${reb}</span></td><td><span class="c${cls(gn(s.as),av.as)}">${gn(s.as)}</span></td><td><span class="c">${gn(s.st)}</span></td><td><span class="c">${gn(s.bk)}</span></td><td><span class="c">${gn(s.to)}</span></td><td><span class="c">${gn(s.pf)}</span></td></tr>`}).join('')}</tbody></table></div>
@@ -1338,7 +1339,7 @@ function renderPCard(){if(!PC.id)return;const p=S.players.find(x=>x.id===PC.id);
     const row=([l,L])=>{const a=pcAgg(L,pid),d=tot?1:(a.gp||1),v=x=>a.gp?(tot?x:f1(x/d)):'—',sh=(m,at)=>a.gp?(tot?`${m}/${at}`:`${f1(m/d)}/${f1(at/d)}`):'—';
       return `<tr><th>${esc(l)}</th><td>${a.gp||'—'}</td><td class="b">${v(a.pts)}</td><td>${sh(a.fgm,a.fga)}</td><td>${a.gp?pctS(a.fgm,a.fga):'—'}</td><td>${sh(a.m3,a.a3)}</td><td>${a.gp?pctS(a.m3,a.a3):'—'}</td><td>${sh(a.mf,a.af)}</td><td>${a.gp?pctS(a.mf,a.af):'—'}</td><td>${v(a.reb)}</td><td>${v(a.as)}</td><td>${v(a.st)}</td><td>${v(a.bk)}</td><td>${v(a.to)}</td><td>${v(a.pf)}</td></tr>`};
     body=`<div class="pcfilt"><select data-pc="comp" aria-label="賽事"><option value="all">全部賽事</option>${cs.map(x=>`<option${x===PC.comp?' selected':''}>${esc(x)}</option>`).join('')}</select><div class="pcseg">${[['tot','總計'],['avg','平均']].map(([k,l])=>`<button type="button" data-act="pc-mode" data-v="${k}" aria-pressed="${PC.mode===k}">${l}</button>`).join('')}</div></div>
-      <div class="pclogw"><table class="pcst"><thead><tr><th>期間</th><th>出賽</th><th>得分</th><th>投籃</th><th>FG%</th><th>三分</th><th>3P%</th><th>罰球</th><th>FT%</th><th>籃板</th><th>助攻</th><th>抄截</th><th>阻攻</th><th>失誤</th><th>犯規</th></tr></thead><tbody>${per.map(row).join('')}</tbody></table></div>`}
+      <div class="pclogw lg"><table class="pcst"><thead><tr><th>期間</th><th>出賽</th><th>得分</th><th>投籃</th><th>FG%</th><th>三分</th><th>3P%</th><th>罰球</th><th>FT%</th><th>籃板</th><th>助攻</th><th>抄截</th><th>阻攻</th><th>失誤</th><th>犯規</th></tr></thead><tbody>${per.map(row).join('')}</tbody></table></div>`}
   $('#pcard .pcin').innerHTML=head+tabs+`<div class="pcbody">${body}</div>`;
   const sel=$('#pcard [data-pc=season]');if(sel)sel.value=PC.season;
   hydrate();resolveNames([])}
