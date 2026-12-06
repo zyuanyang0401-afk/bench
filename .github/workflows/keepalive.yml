@@ -1,0 +1,35 @@
+# 讓 Supabase 免費專案不會因為「一週沒人用」被暫停
+# 每天自動查一次資料庫（用 config.js 裡本來就公開的網址和 publishable key，不用任何密碼）
+# 每月 1 號順便更新一次 .github/keepalive.txt，避免 GitHub 因為 60 天沒動靜停掉這個排程
+name: Supabase 保持清醒
+on:
+  schedule:
+    - cron: '17 19 * * *'   # 每天台灣時間 03:17
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 戳一下資料庫
+        run: |
+          URL=$(grep -oE "https://[a-z0-9]+\.supabase\.co" config.js | head -1)
+          KEY=$(grep -oE "sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9._-]+" config.js | head -1)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "config.js 裡找不到網址或金鑰"; exit 1; fi
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$URL/rest/v1/teams?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+            echo "第 $i 次：HTTP $code"
+            if [ "$code" -ge 200 ] && [ "$code" -lt 500 ]; then exit 0; fi
+            sleep 20
+          done
+          echo "資料庫沒有回應，可能已經被暫停，請到 Supabase 後台按 Restore"; exit 1
+      - name: 每月更新一次紀錄，讓排程不會被 GitHub 停用
+        if: github.event_name == 'workflow_dispatch' || format('{0}', github.event.schedule) != ''
+        run: |
+          if [ "$(TZ=Asia/Taipei date +%d)" = "01" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            mkdir -p .github && TZ=Asia/Taipei date '+%Y-%m-%d %H:%M' > .github/keepalive.txt
+            git config user.name "bench-keepalive"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/keepalive.txt && git commit -m "keepalive $(TZ=Asia/Taipei date +%F)" && git push || true
+          fi
