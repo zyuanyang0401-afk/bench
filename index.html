@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796282986">
+<meta name="bench-build" content="1796553703">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -126,6 +126,10 @@ input.flash{outline:3px solid var(--acc);outline-offset:2px}
 .tok{cursor:grab}.mode-arrow .fig svg{cursor:crosshair}
 .anim{display:grid;gap:10px;margin-top:12px}
 .steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;align-items:center}
+.stp.brs{border-color:var(--bc);color:var(--bc)}.stp.brs.on{background:var(--bc);color:#fff}.fk{margin-left:4px;font-weight:700}.brnew{border-style:dashed}
+.brtabs{margin:10px 0 8px;display:grid;gap:8px}.brt{display:flex;gap:6px;flex-wrap:wrap}
+.brb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:14px}.brb i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--bc);color:#fff;font-weight:700;font-size:13px}.brb small{color:var(--mut);font-size:12px}.brb.on{border-color:var(--bc);box-shadow:inset 0 0 0 1px var(--bc);font-weight:700}
+.brrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.brrow label{display:flex;align-items:center;gap:6px}.brrow input{width:12em;min-height:36px}
 .steps button{flex:none}.steps .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .steps .add{border-style:dashed}
 body.playing #tools,body.playing .steps{pointer-events:none;opacity:.55}
@@ -493,10 +497,11 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <div class="anim">
           <div class="row"><button type="button" class="pri" id="playBtn">▶ 播放動畫</button>
             <label class="row small" style="gap:6px">速度<select id="speed" style="width:auto"><option value="1700">慢</option><option value="1100" selected>中</option><option value="650">快</option></select></label>
-            <label class="row small" style="gap:6px"><input type="checkbox" id="loop" style="width:22px;min-height:22px">重複播放</label></div>
+            <label class="row small" style="gap:6px"><input type="checkbox" id="loop" style="width:22px;min-height:22px">重複播放</label><label class="row small hide" style="gap:6px" id="brAllL"><input type="checkbox" id="brAll" style="width:22px;min-height:22px">依序播放全部機會點</label></div>
+          <div class="brtabs hide" id="brTabs"></div>
           <div class="steps" id="steps"></div>
         </div>
-        <p class="mut small">白色是我方、深色是對手、黃色是球。<b>做動畫：</b>先在第 1 步排好起始站位 → 按「＋ 新增下一步」→ 把球員和球拖到下一個位置 → 重複，最後按「播放動畫」。想從中間播，先點那一步再按播放；停在最後一步時會從頭播。上一步的位置會留下淡淡的移動路線。<b>擋拆：</b>按「畫擋拆／掩護」，從掩護的球員拖向要卡位的地方，線尾會出現一條橫槓（⊥）。</p></div>
+        <p class="mut small">白色是我方、深色是對手、黃色是球。<b>做動畫：</b>先在第 1 步排好起始站位 → 按「＋ 新增下一步」→ 把球員和球拖到下一個位置 → 重複，最後按「播放動畫」。想從中間播，先點那一步再按播放；停在最後一步時會從頭播。上一步的位置會留下淡淡的移動路線。<b>擋拆：</b>按「畫擋拆／掩護」，從掩護的球員拖向要卡位的地方，線尾會出現一條橫槓（⊥）。<b>多個機會點：</b>點到要分岔的那一步，按「⑂ 從第 N 步開分支」，再把球員拖成另一種跑法；上方的 A、B、C 可以切換路線、改名字，勾「依序播放全部機會點」會一條接一條播。</p></div>
       <div style="display:grid;gap:16px" id="tacSide">
         <form class="card f coach-only w collapsed" id="playF" style="grid-template-columns:minmax(0,1fr)"><button type="button" class="pfh" id="playFT" aria-expanded="false"><span class="chev" aria-hidden="true">›</span><h3 style="margin:0">儲存戰術</h3></button>
           <label>名稱<input name="name" required maxlength="40" placeholder="例如：牛角擋拆"></label>
@@ -860,7 +865,7 @@ function renderPlays(){
   const fv=$('#pcFilter').value,ck=p=>PCAT[p.cat]?p.cat:'';
   const ok=p=>fv==='all'||(fv==='off'?ck(p).startsWith('off'):fv==='none'?!ck(p):ck(p)===fv);
   const ps=[...S.plays].filter(ok).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-  const item=p=>`<li class="play${curPlay===p.id?' on':''}" data-act="load-play" data-id="${esc(p.id)}"><div><b>${esc(p.name)}</b><div class="mut small">${Array.isArray(p.frames)&&p.frames.length>1?'動畫 '+p.frames.length+' 步':'靜態圖'}${p.desc?' · '+esc(p.desc.slice(0,40)):''}</div></div><button class="sm danger coach-only w" data-act="del-play" data-id="${esc(p.id)}">刪除</button></li>`;
+  const item=p=>`<li class="play${curPlay===p.id?' on':''}" data-act="load-play" data-id="${esc(p.id)}"><div><b>${esc(p.name)}</b><div class="mut small">${Array.isArray(p.frames)&&p.frames.length>1?'動畫 '+p.frames.length+' 步'+(Array.isArray(p.branches)&&p.branches.length?' · '+(p.branches.length+1)+' 個機會點':''):'靜態圖'}${p.desc?' · '+esc(p.desc.slice(0,40)):''}</div></div><button class="sm danger coach-only w" data-act="del-play" data-id="${esc(p.id)}">刪除</button></li>`;
   $('#playList').innerHTML=ps.length?PORDER.map(c=>{const g=ps.filter(p=>ck(p)===c);return g.length?`<li class="pgrp${pgOpen(c,g,fv)?' open':''}"><button type="button" class="pgh" data-act="pg-tog" data-v="${esc(c)}" aria-expanded="${pgOpen(c,g,fv)}"><span class="chev" aria-hidden="true">›</span><span class="tag ${c.startsWith('off')?'t-match':c==='def'?'t-practice':''}">${esc(PCAT[c]||'未分類')}</span><span class="mut small">${g.length} 套</span><span style="flex:1"></span>${pgOpen(c,g,fv)?'':`<span class="mut small pglast">${esc(g.map(p=>p.name).slice(0,3).join('、'))}${g.length>3?'…':''}</span>`}</button>${pgOpen(c,g,fv)?`<ul class="list">${g.map(item).join('')}</ul>`:''}</li>`:''}).join('')
     :`<li class="card mut small">${S.plays.length?'這個分類還沒有戰術。':'還沒有存下的戰術。'+(S.coach?'在場上排好站位、畫好跑位後存起來。':'')}</li>`;
   const p=S.plays.find(x=>x.id===curPlay);$('#playTitle').textContent=p?p.name:'戰術板';show('#updPlay',!!p);
@@ -1467,7 +1472,7 @@ document.addEventListener('click',async e=>{
   if(act==='reject'){if(!arm(b))return;await run(()=>API.removeMember(S.tid,id),'已拒絕申請');return}
   if(act==='del-play'){e.stopPropagation();if(arm(b)){await run(()=>tref().collection('plays').doc(id).delete(),'戰術已刪除');if(curPlay===id){curPlay=null;resetBoard()}}return}
   if(act==='pg-tog'){const c=v;const g=S.plays.filter(p=>(PCAT[p.cat]?p.cat:'')===c);if(pgOpen(c,g,$('#pcFilter').value)){PL.g.delete(c);PL.closed=c}else{PL.g.add(c);PL.closed=null}pgSave();renderPlays();return}
-  if(act==='load-play'){if(matchMedia('(max-width:860px)').matches)setTimeout(()=>$('#board').scrollIntoView({behavior:'smooth',block:'start'}),50);const p=S.plays.find(x=>x.id===id);if(!p)return;stopAnim();curPlay=id;B={sport:p.sport||S.team.sport,frames:JSON.parse(JSON.stringify(Array.isArray(p.frames)&&p.frames.length?p.frames:[{tokens:p.tokens||[],arrows:p.arrows||[]}])),cur:0};B.frames.forEach(f=>{f.tokens=Array.isArray(f.tokens)?f.tokens:[];f.arrows=Array.isArray(f.arrows)?f.arrows:[]});drawBoard();const f=$('#playF');f.name.value=p.name||'';f.desc.value=p.desc||'';f.cat.value=PCAT[p.cat]?p.cat:'';renderPlays();return}
+  if(act==='load-play'){if(matchMedia('(max-width:860px)').matches)setTimeout(()=>$('#board').scrollIntoView({behavior:'smooth',block:'start'}),50);const p=S.plays.find(x=>x.id===id);if(!p)return;stopAnim();curPlay=id;B={sport:p.sport||S.team.sport,frames:JSON.parse(JSON.stringify(Array.isArray(p.frames)&&p.frames.length?p.frames:[{tokens:p.tokens||[],arrows:p.arrows||[]}])),cur:0};B.frames.forEach(f=>{f.tokens=Array.isArray(f.tokens)?f.tokens:[];f.arrows=Array.isArray(f.arrows)?f.arrows:[]});B.trunk=B.frames;B.mainName=p.mainName||'';B.br=-1;B.branches=(Array.isArray(p.branches)?JSON.parse(JSON.stringify(p.branches)):[]).filter(x=>x&&Array.isArray(x.frames)&&x.frames.length&&x.from>=0&&x.from<B.trunk.length).slice(0,4);B.branches.forEach(x=>x.frames.forEach(f=>{f.tokens=Array.isArray(f.tokens)?f.tokens:[];f.arrows=Array.isArray(f.arrows)?f.arrows:[]}));drawBoard();const f=$('#playF');f.name.value=p.name||'';f.desc.value=p.desc||'';f.cat.value=PCAT[p.cat]?p.cat:'';renderPlays();return}
 });
 $('#pcFilter').addEventListener('change',renderPlays);
 $('#evFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.evF=b.dataset.f;$$('#evFilter button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderEvents();tickCd()});
@@ -1505,14 +1510,26 @@ function trail(from,to){return to.map((t,i)=>{const f=from[i];if(!f||Math.hypot(
   return `<circle cx="${+f.x}" cy="${+f.y}" r="${t.t==='ball'?11:20}" fill="${c}" opacity=".28"/><line x1="${+f.x}" y1="${+f.y}" x2="${+t.x}" y2="${+t.y}" stroke="${c}" stroke-width="3" stroke-dasharray="6 7" opacity=".7"/>`}).join('')}
 function drawGhost(){$('#ghostG').innerHTML=B.cur>0&&!anim?trail(B.frames[B.cur-1].tokens,F().tokens):''}
 function drawToks(){$('#tokG').innerHTML=F().tokens.map(tokSVG).join('')}
+/* ---------- 戰術分支（機會點） ---------- */
+const BRC=['#c8102e','#2f80ed','#1f9d55','#f2994a','#9b51e0'],BRL='ABCDE';
+function syncPath(){B.trunk=B.trunk||B.frames;B.branches=B.branches||[];if(B.br==null)B.br=-1;if(B.br>=B.branches.length)B.br=-1;
+  const b=B.branches[B.br];B.frames=b?B.trunk.slice(0,b.from+1).concat(b.frames):B.trunk;if(B.cur>=B.frames.length)B.cur=B.frames.length-1}
+const brName=i=>i<0?(B.mainName||'主線'):(B.branches[i]?.name||'機會點 '+BRL[i+1]);
+const brFrom=()=>B.br>=0?B.branches[B.br].from:-1;
+function renderBrTabs(){syncPath();const has=B.branches.length>0,el=$('#brTabs');
+  el.innerHTML=has?`<div class="brt">${[-1,...B.branches.map((_,i)=>i)].map(i=>`<button type="button" class="brb${i===B.br?' on':''}" data-br="${i}" style="--bc:${BRC[i+1]}"><i>${BRL[i+1]}</i>${esc(brName(i))}<small>${i<0?B.trunk.length:B.branches[i].from+1+B.branches[i].frames.length} 步</small></button>`).join('')}</div>
+    <div class="brrow"><label class="small">名稱<input id="brName" maxlength="20" value="${esc(brName(B.br))}"></label>${B.br>=0?`<span class="small mut">從第 ${B.branches[B.br].from+1} 步分出</span><button type="button" class="sm danger" id="brDel">刪除這條分支</button>`:''}</div>`:'';
+  el.classList.toggle('hide',!has);$('#brAllL').classList.toggle('hide',!has)}
+function stepLabel(i){const f=brFrom();return f>=0&&i>f?`${BRL[B.br+1]}${i-f}`:`${i+1}`}
 function renderSteps(){
-  const n=B.frames.length;
-  $('#steps').innerHTML=B.frames.map((_,i)=>`<button type="button" class="sm${i===B.cur?' on':''}" data-step="${i}">第 ${i+1} 步</button>`).join('')+
-   `<button type="button" class="sm add" id="addStep">＋ 新增下一步</button>`+(n>1?`<button type="button" class="sm danger" id="delStep">刪除第 ${B.cur+1} 步</button>`:'');
+  renderBrTabs();const n=B.frames.length,fk=brFrom(),col=BRC[B.br+1];
+  const forks=new Set(B.branches.map(b=>b.from));
+  $('#steps').innerHTML=B.frames.map((_,i)=>`<button type="button" class="sm stp${i===B.cur?' on':''}${fk>=0&&i>fk?' brs':''}" style="${fk>=0&&i>fk?'--bc:'+col:''}" data-step="${i}">第 ${stepLabel(i)} 步${(fk<0?forks.has(i):i===fk)?'<span class="fk" title="分岔點">⑂</span>':''}</button>`).join('')+
+   `<button type="button" class="sm add" id="addStep">＋ 新增下一步</button>`+(B.branches.length<4&&(fk<0||B.cur<=fk)?`<button type="button" class="sm brnew" id="brNew" title="從目前這一步分出另一種跑法">⑂ 從第 ${stepLabel(B.cur)} 步開分支</button>`:'')+(n>1?`<button type="button" class="sm danger" id="delStep">刪除第 ${stepLabel(B.cur)} 步</button>`:'');
   $('#playBtn').textContent=anim?'■ 停止':'▶ 播放動畫';
 }
 function drawBoard(){$('#courtG').innerHTML=court(B.sport);drawGhost();drawArrows();drawToks();renderSteps()}
-function resetBoard(){stopAnim();const sp=S.team?.sport||'basketball';B={sport:sp,frames:[{tokens:defTokens(sp),arrows:[]}],cur:0};curPlay=null;$('#playF').reset();drawBoard();if(S.team)renderPlays()}
+function resetBoard(){stopAnim();const sp=S.team?.sport||'basketball';B={sport:sp,frames:[{tokens:defTokens(sp),arrows:[]}],cur:0};B.trunk=B.frames;B.branches=[];B.br=-1;B.mainName='';curPlay=null;$('#playF').reset();drawBoard();if(S.team)renderPlays()}
 function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
 const cx=v=>Math.round(Math.max(15,Math.min(985,v))),cy=v=>Math.round(Math.max(15,Math.min(585,v)));
 svg.addEventListener('pointerdown',e=>{if(anim)return;const p=pt(e),g=e.target.closest('.tok');
@@ -1527,23 +1544,37 @@ const endDrag=()=>{if(drag?.k==='arr'){const a=drag.a;if(Math.hypot(a.x2-a.x1,a.
 svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;$$('#tools [data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));document.body.classList.toggle('mode-arrow',mode!=='move')});
 $('#undoA').addEventListener('click',()=>{F().arrows.pop();drawArrows()});
-$('#resetB').addEventListener('click',e=>{if(B.frames.length>1&&!arm(e.target,'會清掉所有步驟，再按一次'))return;B.frames=[{tokens:defTokens(B.sport),arrows:[]}];B.cur=0;drawBoard()});
+$('#resetB').addEventListener('click',e=>{if((B.frames.length>1||B.branches?.length)&&!arm(e.target,'會清掉所有步驟和分支，再按一次'))return;B.frames=[{tokens:defTokens(B.sport),arrows:[]}];B.trunk=B.frames;B.branches=[];B.br=-1;B.mainName='';B.cur=0;drawBoard()});
 $('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||anim)return;
   if(b.dataset.step){B.cur=+b.dataset.step;drawBoard();return}
-  if(b.id==='addStep'){if(B.frames.length>=30){toast('最多 30 步');return}B.frames.splice(B.cur+1,0,{tokens:clone(F().tokens),arrows:[]});B.cur++;drawBoard();toast(`第 ${B.cur+1} 步：把球員拖到下一個位置`);return}
-  if(b.id==='delStep'&&B.frames.length>1){B.frames.splice(B.cur,1);B.cur=Math.min(B.cur,B.frames.length-1);drawBoard()}});
+  if(b.dataset.br!=null){B.br=+b.dataset.br;const f=brFrom();syncPath();B.cur=f>=0?Math.min(f+1,B.frames.length-1):Math.min(B.cur,B.frames.length-1);drawBoard();return}
+  if(b.id==='brNew'){if(brFrom()>=0&&B.cur>brFrom()){toast('只能從主線的步驟開分支');return}if(B.branches.length>=4){toast('一套戰術最多 4 條分支');return}const from=B.cur;B.branches.push({name:'機會點 '+BRL[B.branches.length+1],from,frames:[{tokens:clone(F().tokens),arrows:[]}]});B.br=B.branches.length-1;syncPath();B.cur=from+1;drawBoard();toast(`已從第 ${from+1} 步分出「${brName(B.br)}」，把球員拖到這條路線的下一個位置`);return}
+  if(b.id==='brDel'){if(!arm(b,'確定刪除這條分支？'))return;B.branches.splice(B.br,1);B.br=-1;syncPath();B.cur=Math.min(B.cur,B.frames.length-1);drawBoard();return}
+  if(b.id==='addStep'){if(B.frames.length>=30){toast('最多 30 步');return}const f=brFrom(),nf={tokens:clone(F().tokens),arrows:[]};
+    if(f>=0&&B.cur>=f){B.branches[B.br].frames.splice(B.cur-f,0,nf)}else{B.trunk.splice(B.cur+1,0,nf);B.branches.forEach(x=>{if(x.from>B.cur)x.from++})}
+    syncPath();B.cur++;drawBoard();toast(`第 ${stepLabel(B.cur)} 步：把球員拖到下一個位置`);return}
+  if(b.id==='delStep'&&B.frames.length>1){const f=brFrom();
+    if(f>=0&&B.cur>f){const bf=B.branches[B.br].frames;if(bf.length<=1){toast('分支至少要有一步；要整條拿掉請按「刪除這條分支」');return}bf.splice(B.cur-f-1,1)}
+    else{if(B.branches.some(x=>x.from===B.cur)){toast(`第 ${B.cur+1} 步是分岔點，先刪掉從這步分出的分支才能刪`);return}if(B.trunk.length<=1)return;B.trunk.splice(B.cur,1);B.branches.forEach(x=>{if(x.from>B.cur)x.from--})}
+    syncPath();B.cur=Math.min(B.cur,B.frames.length-1);drawBoard()}});
+$('#brTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||anim)return;
+  if(b.dataset.br!=null){B.br=+b.dataset.br;const f=brFrom();syncPath();B.cur=f>=0?Math.min(f+1,B.frames.length-1):Math.min(B.cur,B.frames.length-1);drawBoard();return}
+  if(b.id==='brDel'){if(!arm(b,'確定刪除這條分支？'))return;B.branches.splice(B.br,1);B.br=-1;syncPath();B.cur=Math.min(B.cur,B.frames.length-1);drawBoard()}});
+$('#brTabs').addEventListener('input',e=>{if(e.target.id!=='brName')return;const v=e.target.value.trim().slice(0,20);if(B.br<0)B.mainName=v;else B.branches[B.br].name=v;
+  const t=$$('#brTabs .brb').find(x=>+x.dataset.br===B.br);if(t){const i=t.querySelector('i'),sm=t.querySelector('small');t.textContent='';t.append(i,brName(B.br),sm)}});
 /* animation */
 const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
 function stopAnim(){if(!anim)return;cancelAnimationFrame(anim.raf);anim=null;document.body.classList.remove('playing')}
 function startAnim(){
   if(B.frames.length<2){toast('先按「＋ 新增下一步」做出至少兩個步驟');return}
+  if($('#brAll').checked&&B.branches.length&&B.cur>=B.frames.length-1&&B.br>=B.branches.length-1){B.br=-1;syncPath();B.cur=0;drawBoard()}
   const st=B.cur<B.frames.length-1?B.cur:0;
   anim={t0:performance.now(),seg:-1,raf:0};document.body.classList.add('playing');
   B.cur=st;$('#ghostG').innerHTML='';drawArrows();drawToks();renderSteps();
   const els=[...$('#tokG').children],dur=+$('#speed').value,hold=350,segLen=dur+hold,n=B.frames.length-1-st;
   const tick=now=>{if(!anim)return;
     let el=now-anim.t0,k=Math.floor(el/segLen);
-    if(k>=n){if($('#loop').checked&&el<n*segLen+900){k=n-1;el=k*segLen+dur}else if($('#loop').checked){anim.t0=now;anim.seg=-1;anim.raf=requestAnimationFrame(tick);return}else{stopAnim();B.cur=st+n;drawBoard();return}}
+    if(k>=n){if($('#loop').checked&&el<n*segLen+900){k=n-1;el=k*segLen+dur}else if($('#loop').checked){anim.t0=now;anim.seg=-1;anim.raf=requestAnimationFrame(tick);return}else if($('#brAll').checked&&B.branches.length&&B.br<B.branches.length-1){stopAnim();B.br++;syncPath();B.cur=Math.max(0,B.branches[B.br].from);drawBoard();setTimeout(startAnim,500);return}else{stopAnim();B.cur=st+n;drawBoard();return}}
     const pr=ease(Math.min(1,(el-k*segLen)/dur)),a=B.frames[st+k].tokens,b=B.frames[st+k+1].tokens;
     if(k!==anim.seg){anim.seg=k;$$('#steps [data-step]').forEach(x=>x.classList.toggle('on',+x.dataset.step===st+k+1))}
     const cur=a.map((t,i)=>{const u=b[i]||t,x=t.x+(u.x-t.x)*pr,y=t.y+(u.y-t.y)*pr;els[i]?.setAttribute('transform',`translate(${x} ${y})`);return {t:t.t,x,y}});
@@ -1553,7 +1584,7 @@ function startAnim(){
 }
 $('#playBtn').addEventListener('click',()=>{if(anim){stopAnim();drawBoard()}else startAnim()});
 $('#playF').addEventListener('submit',async e=>{e.preventDefault();stopAnim();const f=e.target,m=e.submitter?.value||'new';
-  const d={name:f.name.value.trim(),desc:f.desc.value.trim(),cat:f.cat.value,sport:B.sport,frames:B.frames,tokens:B.frames[0].tokens,arrows:B.frames[0].arrows,updatedAt:Date.now(),by:S.me};
+  const d={name:f.name.value.trim(),desc:f.desc.value.trim(),cat:f.cat.value,sport:B.sport,frames:(syncPath(),B.trunk),branches:B.branches.map(x=>({name:x.name||'',from:x.from,frames:x.frames})),mainName:B.mainName||'',tokens:B.trunk[0].tokens,arrows:B.trunk[0].arrows,updatedAt:Date.now(),by:S.me};
   const col=tref().collection('plays');
   if(m==='upd'&&curPlay)await run(()=>col.doc(curPlay).set(d),'戰術已更新');
   else{const r=await run(()=>col.add(d),'戰術已儲存');if(r){curPlay=r.id;renderPlays()}}});
