@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796556524">
+<meta name="bench-build" content="1796558086">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -485,6 +485,9 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
           <label class="full st-only">聯絡電話（選填，隊員都看得到）<input name="tel" maxlength="20" inputmode="tel" autocomplete="off"></label>
           <label class="full">生日<input name="bd" type="date" min="1940-01-01" max="2025-12-31"></label>
           <div class="row full"><button class="pri">儲存</button><button type="button" class="cancel hide">取消編輯</button><button type="button" class="danger hide" id="pDel">刪除</button></div></form>
+        <div class="card coach-only bkcard"><h3>資料備份</h3><p class="mut small" style="margin:4px 0 10px">Supabase 免費方案沒有自動備份，建議每個月或每次比賽後下載一次，存在自己的雲端硬碟。</p>
+          <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="sm pri" id="bkXlsx">下載 Excel 備份</button><button type="button" class="sm" id="bkJson">下載完整備份（.json）</button></div>
+          <p class="mut small" style="margin:10px 0 0">Excel：名單、行程、出缺席、比賽、球員逐場數據、公告、知識庫等，一個分頁一類，方便看和列印。<br>完整備份：所有原始資料，萬一資料不見，可以交給我還原。照片檔本身不在備份裡，要用「比賽照片」的整本下載另外存。</p></div>
         <div class="card coach-only"><h3>邀請隊友</h3><p class="mut small" style="margin:0 0 6px">把這個網站的連結和邀請碼一起傳給隊友。對方用 Google 登入、輸入邀請碼後，會出現在下面的「申請加入」，你按「同意」就完成了。只有教練和隊長看得到這組邀請碼。</p>
           <div class="row"><span class="code" id="code"></span><button class="sm" id="copyCode">複製</button><button class="sm coach-only w" id="newCode">換一組</button></div></div>
         <div class="card"><h3>成員與權限</h3>
@@ -1372,6 +1375,33 @@ function renderPCard(){if(!PC.id)return;const p=S.players.find(x=>x.id===PC.id);
 $('#pcard').addEventListener('change',e=>{const s=e.target.closest('[data-pc]');if(!s)return;PC[s.dataset.pc]=s.value;renderPCard()});
 $('#pcard').addEventListener('click',e=>{if(e.target.id==='pcard')pcClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PC.id)pcClose()});
+
+/* ---------- 資料備份（只有教練／隊長） ---------- */
+let XLSXP=null;function loadXlsx(){return XLSXP||(XLSXP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XLSXP=null;no(new Error('xlsx'))};document.head.appendChild(s)}))}
+const bkName=()=>(S.team?.name||'球隊')+' 備份 '+new Date().toLocaleDateString('sv-SE');
+function bkDownload(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name.replace(/[\\/:*?"<>|]/g,'_');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function bkSheets(){const pn=id=>{const p=S.players.find(x=>x.id===id);return p?p.name:''},un=u=>nm(u)||u,d=t=>t?new Date(t).toLocaleString('zh-TW',{hour12:false}):'';
+  const ST2={yes:'出席',no:'請假',maybe:'未定'};
+  const players=S.players.map(p=>({身分:p.kind||'球員',背號:p.num||'',姓名:p.name||'',位置:p.pos||'',身高:p.ht||'',體重:p.wt||'',生日:p.bd||'',狀態:ST[p.st]||'正常',隊長:p.cap?'是':'',已加入:(S.playerUser||{})[p.id]?'是':''}));
+  const events=sortedEvents().map(e=>({日期:e.date||'',時間:e.time||'',類型:TYPE[e.type]||e.type||'',賽事:e.type==='match'?MCAT[mc(e)]:'',標題:e.title||'',對手:e.opp||'',地點:e.place||'',比分:e.us!=null&&e.us!==''?`${e.us}:${e.them??''}`:'',備註:e.notes||'',影片:(e.videos||[]).join('\n')}));
+  const evIds=new Set(S.events.map(e=>e.id));
+  const att=S.rsvps.filter(r=>evIds.has(r.event)&&ST2[r.status]).map(r=>{const e=S.events.find(x=>x.id===r.event);return{日期:e.date||'',行程:e.type==='match'?`${MCAT[mc(e)]} vs ${e.opp||''}`:(e.title||TYPE[e.type]||''),成員:un(r.user),回覆:ST2[r.status]}}).sort((a,b)=>a.日期.localeCompare(b.日期));
+  const games=gSorted().map(g=>{const a=teamAgg(g);return{日期:g.date||'',賽事:g.comp||'',學年度:g.season||seasonOf(g.date),階段:g.stage||'',對手:g.opp||'',地點:g.place||'',我方:g.us??'',對手得分:g.them??'',結果:{W:'勝',L:'敗',D:'和'}[gres(g)]||'',投籃:`${a.fgm}/${a.fga}`,三分:`${a.m3}/${a.a3}`,罰球:`${a.mf}/${a.af}`,籃板:a.reb,助攻:a.as,抄截:a.st,阻攻:a.bk,失誤:a.to,犯規:a.pf,備註:g.notes||'',影片:(g.videos||[]).join('\n')}});
+  const box=[];gSorted().forEach(g=>gStatRows(g).forEach(({s,name,num})=>box.push({日期:g.date||'',對手:g.opp||'',背號:num||'',姓名:name,得分:gpts(s),兩分中:gn(s.m2),兩分投:gn(s.a2),三分中:gn(s.m3),三分投:gn(s.a3),罰球中:gn(s.mf),罰球投:gn(s.af),進攻板:gn(s.or),防守板:gn(s.dr),助攻:gn(s.as),抄截:gn(s.st),阻攻:gn(s.bk),失誤:gn(s.to),犯規:gn(s.pf)})));
+  const anns=[...S.reminders].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(r=>({發布時間:d(r.createdAt),發布者:un(r.by),標題:anTitle(r),內容:anBody(r),重要:r.imp?'是':'',置頂:r.pin?'是':''}));
+  const notes=S.notes.map(n=>({分類:nCat(n),標題:n.title||'',對手:n.opp||'',內容:n.body||'',影片:(n.videos||[]).join('\n'),作者:un(n.by),更新時間:d(n.updatedAt),讚:likesOf(n.id).length,留言數:ncOf(n.id).length}));
+  const cmts=(S.comments||[]).map(c=>({文章:(S.notes.find(n=>n.id===c.note)||{}).title||'(已刪除)',留言者:un(c.by),時間:d(c.createdAt),內容:c.body||''}));
+  const plays=S.plays.map(p=>({名稱:p.name||'',分類:PCAT[p.cat]||'未分類',步驟:Array.isArray(p.frames)?p.frames.length:1,機會點:Array.isArray(p.branches)?p.branches.length+1:1,說明:p.desc||''}));
+  const photos=S.photos.map(p=>({相簿:p.album||'',檔名:p.name||'',上傳者:un(p.by),上傳時間:d(p.createdAt)}));
+  return [['名單',players],['行程',events],['出缺席',att],['比賽',games],['球員逐場數據',box],['公告',anns],['知識庫',notes],['知識庫留言',cmts],['戰術',plays],['照片清單',photos]]}
+async function bkExcel(btn){btn.disabled=true;const t=btn.textContent;btn.textContent='產生中…';
+  try{const X=await loadXlsx(),wb=X.utils.book_new();for(const [n,rows] of bkSheets()){const ws=rows.length?X.utils.json_to_sheet(rows):X.utils.aoa_to_sheet([['（沒有資料）']]);if(rows.length)ws['!cols']=Object.keys(rows[0]).map(k=>({wch:Math.min(40,Math.max(k.length*2+2,...rows.slice(0,200).map(r=>String(r[k]??'').length+2)))}));X.utils.book_append_sheet(wb,ws,n)}
+    const out=X.write(wb,{bookType:'xlsx',type:'array'});bkDownload(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),bkName()+'.xlsx');toast('Excel 備份已下載')}
+  catch(e){console.error(e);toast('產生 Excel 失敗，請再試一次，或改下載完整備份')}finally{btn.disabled=false;btn.textContent=t}}
+function bkJson(){const data={team:{id:S.team?.id,name:S.team?.name},exportedAt:new Date().toISOString(),players:S.players,events:S.events,rsvps:S.rsvps,games:S.games,reminders:S.reminders,notes:[...S.notes,...(S.comments||[])],plays:S.plays,photos:S.photos,links:S.links};
+  bkDownload(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),bkName()+'.json');toast('完整備份已下載')}
+$('#bkXlsx').addEventListener('click',e=>bkExcel(e.currentTarget));
+$('#bkJson').addEventListener('click',bkJson);
 
 /* ---------- views ---------- */
 const VIEWS=['overview','schedule','records','photos','roster','tactics','notes'];
