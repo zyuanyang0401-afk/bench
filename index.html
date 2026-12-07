@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796560219">
+<meta name="bench-build" content="1796627728">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1590,7 +1590,8 @@ function tokSVG(t,i){
 function screenSVG(a){const x1=+a.x1,y1=+a.y1,x2=+a.x2,y2=+a.y2,L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,uy=(y2-y1)/L,px=-uy*22,py=ux*22;
   const seg=(c,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><line x1="${x2+px}" y1="${y2+py}" x2="${x2-px}" y2="${y2-py}" stroke="${c}" stroke-width="${w+3}" stroke-linecap="round"/>`;
   return seg('#14201c',9)+seg('#ffd23f',5)}
-function drawArrows(){$('#arrG').innerHTML=anim?'':F().arrows.map(a=>a.k==='screen'?screenSVG(a):`<line x1="${+a.x1}" y1="${+a.y1}" x2="${+a.x2}" y2="${+a.y2}" stroke="#ffd23f" stroke-width="5" stroke-dasharray="14 9" stroke-linecap="round" marker-end="url(#ah)"/>`).join('')}
+function arrHTML(list){return (list||[]).map(a=>a.k==='screen'?screenSVG(a):`<line x1="${+a.x1}" y1="${+a.y1}" x2="${+a.x2}" y2="${+a.y2}" stroke="#ffd23f" stroke-width="5" stroke-dasharray="14 9" stroke-linecap="round" marker-end="url(#ah)"/>`).join('')}
+function drawArrows(){$('#arrG').innerHTML=anim?arrHTML((B.frames[anim.af??B.cur]||F()).arrows):arrHTML(F().arrows)}
 function trail(from,to){return to.map((t,i)=>{const f=from[i];if(!f||Math.hypot(t.x-f.x,t.y-f.y)<6)return '';const c=t.t==='ball'?'#ffd23f':t.t==='a'?'#ffffff':'#14201c';
   return `<circle cx="${+f.x}" cy="${+f.y}" r="${t.t==='ball'?11:20}" fill="${c}" opacity=".28"/><line x1="${+f.x}" y1="${+f.y}" x2="${+t.x}" y2="${+t.y}" stroke="${c}" stroke-width="3" stroke-dasharray="6 7" opacity=".7"/>`}).join('')}
 function drawGhost(){$('#ghostG').innerHTML=B.cur>0&&!anim?trail(B.frames[B.cur-1].tokens,F().tokens):''}
@@ -1654,13 +1655,14 @@ function startAnim(){
   if(B.frames.length<2){toast('先按「＋ 新增下一步」做出至少兩個步驟');return}
   if($('#brAll').checked&&B.branches.length&&B.cur>=B.frames.length-1&&B.br>=B.branches.length-1){B.br=-1;syncPath();B.cur=0;drawBoard()}
   const st=B.cur<B.frames.length-1?B.cur:0;
-  anim={t0:performance.now(),seg:-1,raf:0};document.body.classList.add('playing');
+  anim={t0:performance.now(),seg:-1,raf:0,af:st};document.body.classList.add('playing');
   B.cur=st;$('#ghostG').innerHTML='';drawArrows();drawToks();renderSteps();
   const els=[...$('#tokG').children],dur=+$('#speed').value,hold=350,segLen=dur+hold,n=B.frames.length-1-st;
   const tick=now=>{if(!anim)return;
     let el=now-anim.t0,k=Math.floor(el/segLen);
-    if(k>=n){if($('#loop').checked&&el<n*segLen+900){k=n-1;el=k*segLen+dur}else if($('#loop').checked){anim.t0=now;anim.seg=-1;anim.raf=requestAnimationFrame(tick);return}else if($('#brAll').checked&&B.branches.length&&B.br<B.branches.length-1){stopAnim();B.br++;syncPath();B.cur=Math.max(0,B.branches[B.br].from);drawBoard();setTimeout(startAnim,500);return}else{stopAnim();B.cur=st+n;drawBoard();return}}
+    if(k>=n){if($('#loop').checked&&el<n*segLen+900){k=n-1;el=k*segLen+dur}else if($('#loop').checked){anim.t0=now;anim.seg=-1;anim.af=-1;anim.raf=requestAnimationFrame(tick);return}else if($('#brAll').checked&&B.branches.length&&B.br<B.branches.length-1){stopAnim();B.br++;syncPath();B.cur=Math.max(0,B.branches[B.br].from);drawBoard();setTimeout(startAnim,500);return}else{stopAnim();B.cur=st+n;drawBoard();return}}
     const pr=ease(Math.min(1,(el-k*segLen)/dur)),a=B.frames[st+k].tokens,b=B.frames[st+k+1].tokens;
+    {const ph=(el-k*segLen)>=dur?st+k+1:st+k;if(ph!==anim.af){anim.af=ph;$('#arrG').innerHTML=arrHTML((B.frames[ph]||{}).arrows)}}
     if(k!==anim.seg){anim.seg=k;$$('#steps [data-step]').forEach(x=>x.classList.toggle('on',+x.dataset.step===st+k+1))}
     const cur=a.map((t,i)=>{const u=b[i]||t,x=t.x+(u.x-t.x)*pr,y=t.y+(u.y-t.y)*pr;els[i]?.setAttribute('transform',`translate(${x} ${y})`);return {t:t.t,x,y}});
     $('#ghostG').innerHTML=trail(a,cur);
