@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796627728">
+<meta name="bench-build" content="1796627992">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -511,7 +511,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
     <section class="view" id="v-tactics"><div class="boardwrap">
       <div><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0" id="playTitle">戰術板</h2>
-        <div class="row" id="tools"><button class="sm" data-mode="move" aria-pressed="true">移動球員</button><button class="sm" data-mode="arrow" aria-pressed="false">畫跑位箭頭</button><button class="sm" data-mode="screen" aria-pressed="false">畫擋拆／掩護</button><button class="sm" id="undoA">復原畫線</button><button class="sm" id="resetB">全部重來</button></div></div>
+        <div class="row" id="tools"><button class="sm" data-mode="move" aria-pressed="true">移動球員</button><button class="sm" data-mode="arrow" aria-pressed="false">畫跑位箭頭</button><button class="sm" data-mode="screen" aria-pressed="false">畫擋拆／掩護</button><button class="sm" data-mode="dho" aria-pressed="false">手遞手 DHO</button><button class="sm" id="undoA">復原畫線</button><button class="sm" id="resetB">全部重來</button></div></div>
         <div class="fig"><svg id="board" viewBox="0 0 1000 600" role="img" aria-label="戰術板"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd23f"/></marker></defs><g id="courtG"></g><g id="ghostG"></g><g id="arrG"></g><g id="tokG"></g></svg></div>
         <div class="anim">
           <div class="row"><button type="button" class="pri" id="playBtn">▶ 播放動畫</button>
@@ -520,7 +520,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
           <div class="brtabs hide" id="brTabs"></div>
           <div class="steps" id="steps"></div>
         </div>
-        <p class="mut small">白色是我方、深色是對手、黃色是球。<b>做動畫：</b>先在第 1 步排好起始站位 → 按「＋ 新增下一步」→ 把球員和球拖到下一個位置 → 重複，最後按「播放動畫」。想從中間播，先點那一步再按播放；停在最後一步時會從頭播。上一步的位置會留下淡淡的移動路線。<b>擋拆：</b>按「畫擋拆／掩護」，從掩護的球員拖向要卡位的地方，線尾會出現一條橫槓（⊥）。<b>多個機會點：</b>點到要分岔的那一步，按「⑂ 從第 N 步開分支」，再把球員拖成另一種跑法；上方的 A、B、C 可以切換路線、改名字，勾「依序播放全部機會點」會一條接一條播。</p></div>
+        <p class="mut small">白色是我方、深色是對手、黃色是球。<b>做動畫：</b>先在第 1 步排好起始站位 → 按「＋ 新增下一步」→ 把球員和球拖到下一個位置 → 重複，最後按「播放動畫」。想從中間播，先點那一步再按播放；停在最後一步時會從頭播。上一步的位置會留下淡淡的移動路線。<b>擋拆：</b>按「畫擋拆／掩護」，從掩護的球員拖向要卡位的地方，線尾會出現一條橫槓（⊥）。<b>手遞手 DHO：</b>從持球者拉到接球的隊友，會畫出運球的鋸齒線，尾端兩條橫槓（∥）代表交接球的位置。<b>多個機會點：</b>點到要分岔的那一步，按「⑂ 從第 N 步開分支」，再把球員拖成另一種跑法；上方的 A、B、C 可以切換路線、改名字，勾「依序播放全部機會點」會一條接一條播。</p></div>
       <div style="display:grid;gap:16px" id="tacSide">
         <form class="card f coach-only w collapsed" id="playF" style="grid-template-columns:minmax(0,1fr)"><button type="button" class="pfh" id="playFT" aria-expanded="false"><span class="chev" aria-hidden="true">›</span><h3 style="margin:0">儲存戰術</h3></button>
           <label>名稱<input name="name" required maxlength="40" placeholder="例如：牛角擋拆"></label>
@@ -1590,7 +1590,13 @@ function tokSVG(t,i){
 function screenSVG(a){const x1=+a.x1,y1=+a.y1,x2=+a.x2,y2=+a.y2,L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,uy=(y2-y1)/L,px=-uy*22,py=ux*22;
   const seg=(c,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><line x1="${x2+px}" y1="${y2+py}" x2="${x2-px}" y2="${y2-py}" stroke="${c}" stroke-width="${w+3}" stroke-linecap="round"/>`;
   return seg('#14201c',9)+seg('#ffd23f',5)}
-function arrHTML(list){return (list||[]).map(a=>a.k==='screen'?screenSVG(a):`<line x1="${+a.x1}" y1="${+a.y1}" x2="${+a.x2}" y2="${+a.y2}" stroke="#ffd23f" stroke-width="5" stroke-dasharray="14 9" stroke-linecap="round" marker-end="url(#ah)"/>`).join('')}
+function dhoSVG(a){const x1=+a.x1,y1=+a.y1,x2=+a.x2,y2=+a.y2,L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,uy=(y2-y1)/L,px=-uy,py=ux;
+  const zEnd=Math.max(0,L-34),pts=[[x1,y1]];for(let d=12,i=0;d<zEnd;d+=12,i++){const o=(i%2?-1:1)*9;pts.push([x1+ux*d+px*o,y1+uy*d+py*o])}pts.push([x1+ux*zEnd,y1+uy*zEnd],[x2-ux*4,y2-uy*4]);
+  const path='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+  const bar=(off,c,w)=>{const bx=x2-ux*off,by=y2-uy*off;return `<line x1="${(bx+px*18).toFixed(1)}" y1="${(by+py*18).toFixed(1)}" x2="${(bx-px*18).toFixed(1)}" y2="${(by-py*18).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+  const seg=(c,w)=>`<path d="${path}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>${bar(0,c,w+1)}${bar(12,c,w+1)}`;
+  return seg('#14201c',9)+seg('#ffd23f',5)}
+function arrHTML(list){return (list||[]).map(a=>a.k==='dho'?dhoSVG(a):a.k==='screen'?screenSVG(a):`<line x1="${+a.x1}" y1="${+a.y1}" x2="${+a.x2}" y2="${+a.y2}" stroke="#ffd23f" stroke-width="5" stroke-dasharray="14 9" stroke-linecap="round" marker-end="url(#ah)"/>`).join('')}
 function drawArrows(){$('#arrG').innerHTML=anim?arrHTML((B.frames[anim.af??B.cur]||F()).arrows):arrHTML(F().arrows)}
 function trail(from,to){return to.map((t,i)=>{const f=from[i];if(!f||Math.hypot(t.x-f.x,t.y-f.y)<6)return '';const c=t.t==='ball'?'#ffd23f':t.t==='a'?'#ffffff':'#14201c';
   return `<circle cx="${+f.x}" cy="${+f.y}" r="${t.t==='ball'?11:20}" fill="${c}" opacity=".28"/><line x1="${+f.x}" y1="${+f.y}" x2="${+t.x}" y2="${+t.y}" stroke="${c}" stroke-width="3" stroke-dasharray="6 7" opacity=".7"/>`}).join('')}
@@ -1620,7 +1626,7 @@ function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=
 const cx=v=>Math.round(Math.max(15,Math.min(985,v))),cy=v=>Math.round(Math.max(15,Math.min(585,v)));
 svg.addEventListener('pointerdown',e=>{if(anim)return;const p=pt(e),g=e.target.closest('.tok');
   if(mode==='move'&&g){const i=+g.dataset.i;drag={k:'tok',i,el:g};$('#tokG').appendChild(g)}
-  else if(mode==='arrow'||mode==='screen'){const a={x1:cx(p.x),y1:cy(p.y),x2:cx(p.x),y2:cy(p.y)};if(mode==='screen')a.k='screen';F().arrows.push(a);drag={k:'arr',a};drawArrows()}
+  else if(mode==='arrow'||mode==='screen'||mode==='dho'){const a={x1:cx(p.x),y1:cy(p.y),x2:cx(p.x),y2:cy(p.y)};if(mode!=='arrow')a.k=mode;F().arrows.push(a);drag={k:'arr',a};drawArrows()}
   else return;
   svg.setPointerCapture(e.pointerId);e.preventDefault()});
 svg.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);
