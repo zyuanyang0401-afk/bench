@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ntnu-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="bench-build" content="1796627992">
+<meta name="bench-build" content="1797152413">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -311,6 +311,7 @@ body.pcopen{overflow:hidden}
 .pclogw.lg{padding:0}.pclogw.lg::after{content:'';display:block;width:16px}.pclog tr>:last-child,.pcst tr>:last-child{padding-right:16px}.pcst tr>:first-child{padding-left:16px!important}.pcst thead th:first-child{position:sticky;left:0;background:#15171d;z-index:2}.pcst tbody th{border-right:1px solid #2f333d}
 .pcleg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:#1f222b;font-size:13px}.pcleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}.pcleg .g{background:#3fbf5f}.pcleg .t{background:#9aa0ad}.pcleg .r{background:#e05265}
 .pcst{border-spacing:0}.pcst tbody th{color:#fff;position:sticky;left:0;background:#15171d;text-align:left;font:italic 800 16px "Barlow Condensed","Noto Sans TC",sans-serif;padding:14px 12px 14px 0;z-index:1}.pcst thead th{text-align:right}.pcst thead th:first-child{text-align:left}.pcst td{text-align:right;padding:14px 8px;color:#c7cbd4;border-top:1px solid #2a2d36}.pcst tbody th{border-top:1px solid #2a2d36}.pcst td.b{color:#fff;font-weight:700}
+.box th.pct,.box td.pct{color:var(--mut);font-size:.92em;text-align:right!important;vertical-align:middle}.box tfoot td.pct{color:inherit;font-weight:700}
 .tstat .trow{cursor:pointer}.tstat .trow:hover td{background:color-mix(in srgb,var(--acc) 5%,var(--panel))}.tstat .res{font-size:11px;padding:1px 5px;border-radius:4px;color:#fff;font-weight:700}.tstat .res.W{background:var(--ok)}.tstat .res.L{background:var(--no)}.tstat .res.D{background:var(--grey)}
 .tstat tfoot td{background:color-mix(in srgb,var(--ink) 4%,var(--panel))}.tstat tfoot td.pn{background:color-mix(in srgb,var(--ink) 4%,var(--panel))}.tstat tfoot tr+tr td{border-top:1px solid var(--line)}
 @media(min-width:601px){table.roster{table-layout:fixed}table.roster .c-no{width:max(7%,60px)}table.roster th{white-space:nowrap}table.roster .c-nm{width:31%}table.roster .c-bd{width:16%}
@@ -1094,20 +1095,20 @@ function renderRecords(){
   renderTeam();renderDetail();{const bx=$('#gDetail'),c=RS.open&&$$('#gList .gcard').find(x=>x.dataset.id===RS.open);if(bx&&c&&!bx.classList.contains('hide')){const li=document.createElement('li');li.className='gdet';li.append(bx);c.after(li)}}renderLead();
 }
 function boxTable(rows,editable){
-  const head=`<thead><tr><th class="pn">球員</th>${editable?'<th>上場</th>':''}<th class="r">得分</th><th class="r">2分</th><th class="r">3分</th><th class="r">罰球</th><th class="r">籃板</th><th class="r">助攻</th><th class="r">抄截</th><th class="r">阻攻</th><th class="r">失誤</th><th class="r">犯規</th></tr></thead>`;
+  const head=`<thead><tr><th class="pn">球員</th>${editable?'<th>上場</th>':''}<th class="r">得分</th><th class="r">投籃</th><th class="r pct">FG%</th><th class="r">2分</th><th class="r pct">2分%</th><th class="r">3分</th><th class="r pct">3分%</th><th class="r">罰球</th><th class="r pct">罰球%</th><th class="r">籃板</th><th class="r">助攻</th><th class="r">抄截</th><th class="r">阻攻</th><th class="r">失誤</th><th class="r">犯規</th></tr></thead>`;
   return head;
 }
 function renderDetail(){
   const box=$('#gDetail'),g=S.games.find(x=>x.id===RS.open);box.classList.toggle('hide',!g);if(!g){box.innerHTML='';return}
   const rows=gStatRows(g),x=gres(g),T={};GF.forEach(([k])=>T[k]=0);rows.forEach(({s})=>GF.forEach(([k])=>T[k]+=gn(s[k])));
-  const line=s=>`<td class="r b">${gpts(s)}</td><td class="r">${gn(s.m2)}-${gn(s.a2)}</td><td class="r">${gn(s.m3)}-${gn(s.a3)}</td><td class="r">${gn(s.mf)}-${gn(s.af)}</td><td class="r">${greb(s)}<small class="mut"> (${gn(s.or)}/${gn(s.dr)})</small></td><td class="r">${gn(s.as)}</td><td class="r">${gn(s.st)}</td><td class="r">${gn(s.bk)}</td><td class="r">${gn(s.to)}</td><td class="r">${gn(s.pf)}</td>`;
+  const line=s=>`<td class="r b">${gpts(s)}</td><td class="r">${gn(s.m2)+gn(s.m3)}-${gn(s.a2)+gn(s.a3)}</td><td class="r pct">${gpct(gn(s.m2)+gn(s.m3),gn(s.a2)+gn(s.a3))}</td><td class="r">${gn(s.m2)}-${gn(s.a2)}</td><td class="r pct">${gpct(gn(s.m2),gn(s.a2))}</td><td class="r">${gn(s.m3)}-${gn(s.a3)}</td><td class="r pct">${gpct(gn(s.m3),gn(s.a3))}</td><td class="r">${gn(s.mf)}-${gn(s.af)}</td><td class="r pct">${gpct(gn(s.mf),gn(s.af))}</td><td class="r">${greb(s)}<small class="mut"> (${gn(s.or)}/${gn(s.dr)})</small></td><td class="r">${gn(s.as)}</td><td class="r">${gn(s.st)}</td><td class="r">${gn(s.bk)}</td><td class="r">${gn(s.to)}</td><td class="r">${gn(s.pf)}</td>`;
   const sum=gpts(T),mis=g.us!==''&&g.us!=null&&rows.length&&sum!==+g.us;
   box.innerHTML=`<div class="sech"><div><span class="tag t-match">${esc(g.comp||'比賽')}</span>${g.stage?`<span class="tag">${esc(g.stage)}</span>`:''}<h3 style="display:inline;margin:0">vs ${esc(g.opp||'')}</h3>
     <div class="evmeta">${esc(g.date||'')}${g.place?'<span class="sep">·</span>'+esc(g.place):''}${g.season?'<span class="sep">·</span>'+esc(g.season)+' 學年度':''}</div></div>
     <div class="row">${x?`<span class="res ${x}" style="font-size:30px">${{W:'勝',L:'敗',D:'和'}[x]} ${esc(g.us)}:${esc(g.them)}</span>`:''}<button type="button" class="sm coach-only w" data-act="g-edit" data-id="${esc(g.id)}">編輯</button><button type="button" class="sm" data-act="g-close">關閉</button></div></div>
     ${gVids(g)}${g.notes?`<div class="evnote">${esc(g.notes)}</div>`:''}
     ${rows.length?`<div class="scroll boxwrap" style="margin-top:12px"><table class="box">${boxTable(rows,false)}<tbody>${rows.map(({s,name,num})=>`<tr><td class="pn"><b>${esc((num?'#'+num+' ':'')+name)}</b></td>${line(s)}</tr>`).join('')}</tbody><tfoot><tr><td class="pn">全隊</td>${line(T)}</tr></tfoot></table></div>
-      <p class="mut small" style="margin:6px 0 0">命中率：2分 ${gpct(T.m2,T.a2)}　3分 ${gpct(T.m3,T.a3)}　罰球 ${gpct(T.mf,T.af)}${mis?`　<b style="color:var(--no)">個人得分加總 ${sum} 分，和比分 ${esc(g.us)} 分不同</b>`:''}</p>`
+      <p class="mut small" style="margin:6px 0 0">全隊命中率：投籃 ${gpct(T.m2+T.m3,T.a2+T.a3)}　2分 ${gpct(T.m2,T.a2)}　3分 ${gpct(T.m3,T.a3)}　罰球 ${gpct(T.mf,T.af)}　有效命中率 eFG% ${gpct(T.m2+1.5*T.m3,T.a2+T.a3)}${mis?`　<b style="color:var(--no)">個人得分加總 ${sum} 分，和比分 ${esc(g.us)} 分不同</b>`:''}</p>`
       :`<p class="mut">這場還沒有輸入球員數據。${S.coach?'按「編輯」就能填。':''}</p>`}`;
 }
 const LCOL=[['name','球員'],['gp','出賽'],['ppg','得分'],['rpg','籃板'],['apg','助攻'],['spg','抄截'],['bpg','阻攻'],['tpg','失誤'],['fg','投籃%'],['p3','3分%'],['ft','罰球%']];
